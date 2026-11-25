@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect, useMemo, useRef, MouseEvent, TouchEvent } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, MouseEvent, TouchEvent } from 'react';
+import NavIconSvg from './NavIconSvg';
+import SectionHeading from './SectionHeading';
 
 interface ChartDataPoint {
   date: string;
@@ -33,6 +35,12 @@ interface CandleData {
   volume: number;
 }
 
+// グラフの描き方：横幅を300として描き、縦は表示している枠の縦横比に合わせる。
+// 隣の「競馬情報」の方が高いときは、グラフを縦に伸ばして下の端（「いねさばアイテム市場を見る」）をそろえる
+const CHART_WIDTH = 300;
+// 物価・競馬の欄の高さを抑えるため、グラフの最低限の高さは低め（横300に対して縦50）にする
+const CHART_MIN_HEIGHT = 50;
+
 export default function MarketIndex() {
   const [data, setData] = useState<MarketIndexData | null>(null);
   const [candles, setCandles] = useState<CandleData[]>([]);
@@ -40,6 +48,23 @@ export default function MarketIndex() {
   const [error, setError] = useState<string | null>(null);
   const [hoveredPoint, setHoveredPoint] = useState<{ x: number; y: number; point: ChartDataPoint } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [drawHeight, setDrawHeight] = useState(CHART_MIN_HEIGHT);
+  const chartObserverRef = useRef<ResizeObserver | null>(null);
+
+  // グラフの枠の大きさを見張り、縦横比に合わせて描く高さを変える（線や点がゆがまないように）
+  const chartBoxRef = useCallback((el: HTMLDivElement | null) => {
+    chartObserverRef.current?.disconnect();
+    chartObserverRef.current = null;
+    if (!el) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect;
+      if (width > 0 && height > 0) {
+        setDrawHeight(Math.max(CHART_MIN_HEIGHT, Math.round((CHART_WIDTH * height) / width)));
+      }
+    });
+    observer.observe(el);
+    chartObserverRef.current = observer;
+  }, []);
 
   useEffect(() => {
     const fetchMarketIndex = async () => {
@@ -130,8 +155,8 @@ export default function MarketIndex() {
   const renderChart = (chartData: ChartDataPoint[]) => {
     if (chartData.length < 2) return null;
 
-    const width = 300;
-    const height = 80;
+    const width = CHART_WIDTH;
+    const height = drawHeight;
     const padding = { top: 8, right: 8, bottom: 8, left: 8 };
 
     const values = chartData.map(d => d.index);
@@ -181,11 +206,11 @@ export default function MarketIndex() {
     };
 
     return (
-      <div className="relative w-full" style={{ aspectRatio: `${width}/${height}` }}>
+      <div ref={chartBoxRef} className="relative w-full flex-1" style={{ aspectRatio: `${CHART_WIDTH}/${CHART_MIN_HEIGHT}` }}>
         <svg
           ref={svgRef}
           viewBox={`0 0 ${width} ${height}`}
-          className="w-full h-full touch-none"
+          className="absolute inset-0 w-full h-full touch-none"
           onMouseLeave={() => setHoveredPoint(null)}
           onMouseMove={handlePointerInteraction}
           onTouchStart={handlePointerInteraction}
@@ -267,41 +292,25 @@ export default function MarketIndex() {
   // ローディング状態
   if (isLoading) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg">
-        <div className="bg-[#5b8064] p-4 rounded-t-lg">
-          <div className="flex items-center">
-            <svg className="w-5 h-5 mr-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            <h2 className="text-lg font-bold text-white">いねさば物価平均</h2>
-          </div>
-        </div>
-        <div className="p-4 flex items-center justify-center py-8">
+      <section>
+        <SectionHeading icon={<NavIconSvg icon="market" className="w-5 h-5" />}>いねさば物価平均</SectionHeading>
+        <div className="flex items-center justify-center py-8">
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#5b8064]"></div>
         </div>
-      </div>
+      </section>
     );
   }
 
   // エラー状態
   if (error) {
     return (
-      <div className="bg-white border border-gray-200 rounded-lg">
-        <div className="bg-[#5b8064] p-4 rounded-t-lg">
-          <div className="flex items-center">
-            <svg className="w-5 h-5 mr-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            <h2 className="text-lg font-bold text-white">いねさば物価平均</h2>
-          </div>
+      <section>
+        <SectionHeading icon={<NavIconSvg icon="market" className="w-5 h-5" />}>いねさば物価平均</SectionHeading>
+        <div className="flex items-center text-gray-600">
+          <span className="mr-2">⚠️</span>
+          <span className="text-sm">{error}</span>
         </div>
-        <div className="p-4">
-          <div className="flex items-center text-gray-600">
-            <span className="mr-2">⚠️</span>
-            <span className="text-sm">{error}</span>
-          </div>
-        </div>
-      </div>
+      </section>
     );
   }
 
@@ -321,21 +330,10 @@ export default function MarketIndex() {
   const changeArrow = isPositiveChange ? '▲' : '▼';
 
   return (
-    <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
-      {/* ヘッダー */}
-      <div className="bg-[#5b8064] p-4 rounded-t-lg">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <svg className="w-8 h-5 mr-2.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
-            <h2 className="text-lg font-bold text-white">いねさば物価平均</h2>
-          </div>
-          <span className="text-white/70 text-xs">過去30日</span>
-        </div>
-      </div>
+    <section className="flex flex-col">
+      <SectionHeading icon={<NavIconSvg icon="market" className="w-5 h-5" />} aside="過去30日">いねさば物価平均</SectionHeading>
 
-      <div className="p-4">
+      <div className="flex-1 flex flex-col">
         {/* 現在値と前日比 */}
         <div className="flex items-center justify-between mb-3">
           <div>
@@ -357,8 +355,8 @@ export default function MarketIndex() {
           </div>
         </div>
 
-        {/* チャート */}
-        <div className="mt-2">
+        {/* チャート（空いた高さいっぱいに伸ばす） */}
+        <div className="mt-2 flex-1 flex flex-col">
           {renderChart(chartPoints)}
         </div>
 
@@ -374,15 +372,12 @@ export default function MarketIndex() {
           </div>
         )}
 
-        {/* 詳細を見るボタン */}
-        <div className="mt-4 pt-3 border-t border-gray-100">
+        {/* 市場のページへ */}
+        <div className="mt-3 flex justify-end">
           <Link
             href="/market"
-            className="flex items-center justify-center w-full px-4 py-2 bg-[#5b8064]/8 hover:bg-[#5b8064]/15 text-[#5b8064] text-sm font-medium rounded-lg transition-colors duration-200 group"
+            className="inline-flex items-center text-sm font-medium text-[#5b8064] hover:text-[#3b5c47] transition-colors duration-200 group"
           >
-            <svg className="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-            </svg>
             いねさばアイテム市場を見る
             <svg className="w-3.5 h-3.5 ml-1.5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -390,6 +385,6 @@ export default function MarketIndex() {
           </Link>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

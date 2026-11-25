@@ -26,6 +26,8 @@ export interface PatchNote {
   slug: string;
   version: string;
   date: string;
+  /** 並べ替え用の日時（ISO形式）。トップのニュースでお知らせと日付順に混ぜるのに使う */
+  isoDate?: string;
   description: string;
   isLatest?: boolean;
   sections: {
@@ -153,6 +155,7 @@ export async function getAllPatchNotes(): Promise<PatchNote[]> {
             month: 'long',
             day: 'numeric'
           }) : '',
+          isoDate: data.date ? new Date(data.date as string).toISOString() : undefined,
           description: (data.description as string) || '',
           sections: sectionsWithTitles,
           published: (data.published as boolean) ?? true,

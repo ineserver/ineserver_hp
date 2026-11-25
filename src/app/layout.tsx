@@ -85,6 +85,7 @@ export const viewport: Viewport = {
 
 import Footer from "@/components/Footer";
 import StructuredData from "@/components/StructuredData";
+import { NO_TRACK_PATH, NO_TRACK_STORAGE_KEY } from "@/lib/analytics";
 
 // Google Analytics 測定ID（環境変数から取得）
 const GA_MEASUREMENT_ID = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
@@ -93,22 +94,27 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="ja">
       <head>
-        {/* Google Analytics */}
+        {/* Google Analytics
+            運営の端末（/notrack を開いて印を付けたブラウザ）と /notrack 自体では読み込まない */}
         {GA_MEASUREMENT_ID && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
-              strategy="afterInteractive"
-            />
-            <Script id="google-analytics" strategy="afterInteractive">
-              {`
+          <Script id="google-analytics" strategy="afterInteractive">
+            {`
+              (function () {
+                try {
+                  if (location.pathname.replace(/\\/$/, '') === '${NO_TRACK_PATH}') return;
+                  if (localStorage.getItem('${NO_TRACK_STORAGE_KEY}') === '1') return;
+                } catch (e) {}
                 window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${GA_MEASUREMENT_ID}');
-              `}
-            </Script>
-          </>
+                window.gtag = function () { window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+                window.gtag('config', '${GA_MEASUREMENT_ID}');
+                var script = document.createElement('script');
+                script.async = true;
+                script.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}';
+                document.head.appendChild(script);
+              })();
+            `}
+          </Script>
         )}
 
         {/* 構造化データ: WebSite */}

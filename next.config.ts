@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/transport/road', destination: '/transport/registration', permanent: true },
       { source: '/transport/rail', destination: '/transport/registration', permanent: true },
+      // 路線図はマップに統合したため廃止
+      { source: '/transport/route_map', destination: 'https://map.1necat.net', permanent: true },
     ];
   },
   images: {

@@ -42,6 +42,10 @@ npm start
 | `NEXT_PUBLIC_GSC_VERIFICATION` | Google Search Console サイト確認コード | `vYtPF7pb...` |
 | `NEXT_PUBLIC_MARKET_API_BASE` | アイテム市場ページが読む API の向き先（省略時は `https://api.1necat.net`。手元で確かめるとき用） | `http://localhost:4000` |
 
+### 自分の端末を計測から外す
+
+運営の端末で `/notrack` を開くと、そのブラウザでは Google Analytics を読み込まなくなります。元に戻すときは `/notrack?undo` を開きます。印はブラウザごとに残るので、別のブラウザやサイトのデータを消したときは開き直してください。
+
 ---
 
 ## 📁 プロジェクト構造

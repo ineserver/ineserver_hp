@@ -25,7 +25,7 @@ updated: 2026-11-01
 
 スポーン地点からご利用の方は、**「白椿駅 6番線」から乗り、2駅目で下車して下さい。**
 
-[マップはこちら](https://map.1necat.net/?worldname=world&mapname=undefined&zoom=4&x=533&y=64&z=194)・[路線図はこちら](https://www.1necat.net/transport/route_map)
+[マップはこちら](https://map.1necat.net/?worldname=world&mapname=undefined&zoom=4&x=533&y=64&z=194)
 
 # 競馬の賭け方
 

@@ -1,5 +1,14 @@
 // GA4 Analytics utility functions
 
+/**
+ * 運営の端末を計測から外すための印（localStorage のキー）。
+ * /notrack を開いたブラウザに付き、付いているブラウザでは GA を読み込まない。
+ */
+export const NO_TRACK_STORAGE_KEY = 'ineserver-notrack';
+
+/** 計測から外す・戻すためのページ */
+export const NO_TRACK_PATH = '/notrack';
+
 declare global {
     interface Window {
         gtag?: (...args: unknown[]) => void;

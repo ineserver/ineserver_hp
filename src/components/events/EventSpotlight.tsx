@@ -208,12 +208,17 @@ export default function EventSpotlight({ events, renderedAt }: Props) {
             aria-roledescription="carousel"
             aria-label="開催中・開催予定のイベント"
             onKeyDown={(e) => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); }}
-            className="relative overflow-hidden bg-white"
+            className="relative overflow-x-clip bg-white"
             style={heroTop !== null ? ({ "--hero-top": `${heroTop}px` } as React.CSSProperties) : undefined}
         >
-            {/* にじみ：この欄から下のナビゲーションの途中までに敷き、そこで白に溶かす。
+            {/* にじみ：画面のいちばん上（フローティングヘッダーの裏）から下のナビゲーションの途中までに敷き、そこで白に溶かす。
+                上へはみ出させるため、この欄は横だけを切り（overflow-x-clip）、縦ははみ出しを見せる。
                 スライドごとに重ねて置き、表示中のものだけを見せる */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-4 sm:bottom-12 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-12 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
+                style={{ top: "calc(-1 * var(--hero-top, 80px))" }}
+            >
                 {slides.map((s, i) => (
                     <div
                         key={s.key}
