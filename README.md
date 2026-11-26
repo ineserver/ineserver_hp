@@ -53,30 +53,30 @@ npm start
 ```
 src/
 ├── app/                    # Next.js App Router ページ
-│   ├── api/               # API Routes
-│   │   ├── maintenance/   # メンテナンス情報取得
-│   │   ├── patch-notes/   # パッチノート取得
-│   │   └── ...
+│   ├── api/               # API Routes（メンテナンス情報・パッチノートなど）
+│   ├── guide/             # いねさばwiki（/guide）
+│   │   ├── [slug]/        # 記事ページ（/guide/記事名）
+│   │   ├── search-index.json/  # 検索用の本文データ（ビルドのときに作る）
+│   │   └── ai-index.json/      # AI検索用のデータ（api.1necat.net の wiki-ai が読む）
 │   ├── announcements/     # お知らせページ
-│   ├── life/              # 生活・くらしページ
-│   ├── economy/           # 経済ページ
-│   ├── adventure/         # 冒険ページ
-│   ├── transport/         # 交通ページ
-│   ├── server-guide/      # サーバーガイドページ
 │   ├── patch-notes/       # パッチノートページ
-│   ├── guide/             # ガイド一覧ページ
-│   ├── qa/                # Q&Aページ
-│   └── tutorial/          # チュートリアルページ
+│   ├── qa/                # よくある質問
+│   ├── tutorial/          # チュートリアルページ
+│   └── ...                # market・keiba・bans など
 ├── components/            # 共通コンポーネント
 └── lib/                   # ユーティリティ関数
+    ├── guide-categories.ts  # wikiトップの分類と、そこに並べる記事
+    ├── guide-tags.ts        # 記事の札（ineを利用 など）
+    └── faq-data.tsx         # よくある質問の中身（ページと AI の両方が読む）
 
 content/                   # Markdownコンテンツ
+├── life/                  # wikiの記事（フォルダは整理用。URLには関係しない）
+├── economy/               #   〃
+├── adventure/             #   〃
+├── transport/             #   〃
+├── server-guide/          #   〃
+├── ai/basics.md           # AI検索だけが読む、サーバーの基本情報
 ├── announcements/         # お知らせ記事
-├── life/                  # 生活・くらし記事
-├── economy/               # 経済記事
-├── adventure/             # 冒険記事
-├── transport/             # 交通記事
-├── server-guide/          # サーバーガイド記事
 └── patch-notes/           # パッチノート
 ```
 
@@ -84,29 +84,81 @@ content/                   # Markdownコンテンツ
 
 ## 📝 コンテンツの書き方
 
-### Frontmatter（メタデータ）
+### wiki の記事
 
-各Markdownファイルの先頭に以下を記述してください：
+#### 置き場所とURL
+
+- 記事は `content/` の下の `life`・`economy`・`adventure`・`transport`・`server-guide` のどれかに `記事名.md` で置きます。
+- URL はフォルダに関係なく **`/guide/記事名`** です（例：`content/economy/land-purchase.md` → `/guide/land-purchase`）。分類を変えても URL は変わりません。
+- フォルダが違っても、同じ記事名は使えません（ビルドがエラーで止まります）。
+- 以前の URL（`/life/記事名`・`/server-guide/記事名` など）は `/guide/記事名` に転送されます（`next.config.ts`）。
+
+#### wikiトップに並べる
+
+- wikiトップの分類と、そこに並べる記事は [`src/lib/guide-categories.ts`](src/lib/guide-categories.ts) に書きます。記事名（`.md` を除いたもの）を、出したい順に `articles` に並べてください。
+- どの分類にも入れていない公開記事は、記事ページはありますが wikiトップのリストには出ません（ビルドのログに警告が出ます）。
+
+#### Frontmatter（設定欄）
 
 ```yaml
 ---
-title: "記事タイトル"           # 必須
-published: true                 # 必須: true/false
-type: "protection"              # 必須: カテゴリタイプ（下記参照）
-number: 1                       # 必須: 表示順（数字が小さいほど上）
-description: "記事の説明"       # 任意: カード表示用
-image: "/images/example.png"    # 任意: サムネイル画像
-externalLink: "https://..."     # 任意: 外部リンク（指定すると外部遷移）
+title: 土地の保護                     # 必須：記事の題名
+published: true                       # 任意：false にすると出さない（書かなければ公開）
+description: 土地を保護して、自分だけが建築できるようにする方法  # 任意：題名の下の1行説明。wikiトップのリストにも出る
+tags: [ineを利用, ineがたまる]        # 任意：札（下の4つだけ）
+aliases: [守る, 保護, ロック, 荒らし対策]  # 任意：検索で当てる別名（画面には出ない）
+added: 2026-11-01                     # 任意：追加した日。30日間「NEW」が付く
+updated: 2026-11-20                   # 任意：内容を更新した日。30日間「11/20更新」が付く
+image: https://img.1necat.net/...     # 任意：SNS などで共有したときの画像（記事のページには出さない）
 ---
 ```
 
-> ⚠️ **注意**: ファイル名がそのままURLになります（例: `land-protection.md` → `/life/land-protection`）
+- `tags`・`aliases` は `[a, b]` の形でも、`a、b` のように「、」で区切っても書けます。
+- 札は `ineを利用`・`ineがたまる`・`ポイントを利用`・`ポイントがたまる` の4つだけです（[`src/lib/guide-tags.ts`](src/lib/guide-tags.ts)）。ほかの言葉は出しません（ビルドのログに警告が出ます）。
+- 以前使っていた `type`・`number`・`externalLink` は、wiki では使いません（残っていても問題ありません）。
+
+#### 本文の組み立て
+
+記事のページには、上から **まとめ → もくじ → 本文 → コマンド** の順で出ます。本文は次の見出しで書いてください。
+
+```markdown
+## まとめ
+記事の要点を3行くらいで書く（記事の上に枠で出し、検索結果の3行にも使う）
+
+## 1. 準備するもの
+本文。見出し（##）ごとにもくじに出る
+
+## コマンド
+| コマンド | 説明 |
+|---|---|
+| :command[/rg claim <自分の名前_保護名>] | 保護を作成します |
+```
+
+- `## まとめ` が無いときは、本文の最初の3行を検索結果に使います。もくじは自動で作ります。
+- コマンドは `:command[...]` で書きます。`## コマンド` の中のコマンドは、検索の窓で「コマンド」として出ます。
+
+#### 検索と AI 検索
+
+- wiki の検索は、題名・1行説明・札・別名・見出し・コマンド・本文に当てます。漢字の言葉には読みを自動で付けるので、ひらがなで打っても当たります。
+- AI 検索（AIモード）は、記事を自動で読みます（`/guide/ai-index.json`）。記事を書けば、そのまま AI の答えにも使われます。
+- 記事には無いけれど AI に答えてほしいこと（参加のしかた・困ったときの連絡先など）は [`content/ai/basics.md`](content/ai/basics.md) に書きます。利用者の画面には出ません。書き方はファイルの先頭のコメントを見てください。
+- よくある質問（`/qa`）の中身は [`src/lib/faq-data.tsx`](src/lib/faq-data.tsx) にあり、AI もこれを読みます。
 
 ---
 
-### カテゴリ別タイプ一覧
+### お知らせ記事
 
-#### 📢 お知らせ (`/announcements`)
+`content/announcements/` に置きます。新しい日付のものから順に並びます。
+
+```yaml
+---
+title: "お知らせのタイトル"     # 必須
+date: 2026-11-26T18:00:00+09:00 # 必須：日付（この順に並ぶ）
+type: important                 # 必須：下の表のどれか
+description: "お知らせの概要"   # 任意：一覧に出す説明
+published: true                 # 必須: true/false
+---
+```
 
 | type | 説明 |
 |------|------|
@@ -114,56 +166,16 @@ externalLink: "https://..."     # 任意: 外部リンク（指定すると外�
 | `normal` | 通常のお知らせ |
 | `pickup` | イベント・ピックアップ |
 
-#### 🏠 生活・くらし (`/life`)
+#### イベント記事の書き方
 
-| type | 説明 |
-|------|------|
-| `protection` | 保護関連 |
-| `feature` | 便利機能 |
-| `item` | アイテム |
-| `license` | 許可・ライセンス |
-| `advertising` | 宣伝 |
-
-#### 💰 経済 (`/economy`)
-
-| type | 説明 |
-|------|------|
-| `earn` | ineを稼ぐ |
-| `spend` | ineを使う |
-
-#### ⚔️ 冒険 (`/adventure`)
-
-| type | 説明 |
-|------|------|
-| `dungeon` | ダンジョン |
-| `event` | イベント |
-
-#### 🚂 交通 (`/transport`)
-
-| type | 説明 |
-|------|------|
-| `rail` | 鉄道 |
-| `road` | 道路 |
-
-#### 📖 サーバーガイド (`/server-guide`)
-
-| type | 説明 |
-|------|------|
-| `rule` | サーバールール |
-| `guideline` | ガイドライン |
-
----
-
-### イベント記事の書き方
-
-イベント情報は `announcements/` フォルダ内で `type: pickup` を指定します：
+イベント情報は `type: pickup` にして、開催期間を書きます（トップページのイベント欄にも出ます）：
 
 ```yaml
 ---
 title: "イベントタイトル"
 published: true
+date: 2024-12-20T18:00:00+09:00             # お知らせとして出す日付
 type: pickup
-number: 1
 eventStartDate: 2024-12-25T18:00:00+09:00   # 開始日時
 eventEndDate: 2024-12-25T22:00:00+09:00     # 終了日時
 description: "イベントの概要説明"
