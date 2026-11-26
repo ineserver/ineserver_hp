@@ -1589,7 +1589,7 @@ function PageHeader({
             </div>
             <p className="text-white/70 text-sm mb-3">いねさばアイテム市場で取引可能なアイテムの価格と値動き</p>
             <Link
-              href="/economy/market"
+              href="/guide/market"
               className="inline-flex items-center text-sm font-medium text-white hover:text-white/80 underline decoration-white/40 hover:decoration-white transition-all underline-offset-4"
             >
               取引の方法はこちら

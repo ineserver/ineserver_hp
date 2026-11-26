@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import ContentListPage from '@/components/ContentListPage';
 import { getServerGuideFiles, ContentData } from '../../../lib/content';
 
@@ -58,7 +59,7 @@ export default async function ServerGuidePage() {
                         <p className="text-gray-600 text-sm">いねさばの魅力や特徴をまとめた紹介ページ</p>
                     </a>
                 </div>
-                <a href="/guide" className="block p-6 bg-white border border-gray-200 rounded-xl hover:shadow-md hover:border-[#5b8064] transition-all duration-200 group md:col-span-2">
+                <Link href="/guide" className="block p-6 bg-white border border-gray-200 rounded-xl hover:shadow-md hover:border-[#5b8064] transition-all duration-200 group md:col-span-2">
                     <div className="flex items-center mb-2">
                         <span className="mr-3">
                             <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -74,7 +75,7 @@ export default async function ServerGuidePage() {
                         <h3 className="text-xl font-bold text-gray-800 group-hover:text-[#5b8064] transition-colors">いねさばの歩き方</h3>
                     </div>
                     <p className="text-gray-600 text-sm">いねさばの独自機能の一覧ページ</p>
-                </a>
+                </Link>
             </div>
         </ContentListPage>
     );

@@ -9,12 +9,14 @@ interface BreadcrumbItem {
 
 interface BreadcrumbProps {
   items: BreadcrumbItem[];
+  /** 内側の幅と余白（ふだんは記事と同じ max-w-4xl・左右20px。wikiの記事ページは記事の列に合わせて変える） */
+  containerClassName?: string;
 }
 
-const Breadcrumb = ({ items }: BreadcrumbProps) => {
+const Breadcrumb = ({ items, containerClassName = 'max-w-4xl mx-auto px-5' }: BreadcrumbProps) => {
   return (
     <nav className="bg-white">
-      <div className="max-w-4xl mx-auto px-5 py-4">
+      <div className={`${containerClassName} py-4`}>
         <div className="flex items-center space-x-2 text-sm overflow-x-auto scrollbar-hide">
           <div className="bg-[#5b8064] text-white px-3 py-1 rounded text-xs font-medium flex-shrink-0">
             現在のページ

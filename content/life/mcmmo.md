@@ -31,8 +31,8 @@ updated: 2026-10-06
 | 10,000 | 称号［スキル：ネザライト］ |
 | 20,000 | 称号［？？？］ |
 
-- 称号については[実績・称号システム](https://www.1necat.net/adventure/achivements)をご覧ください。
-- 馬主については[競馬](https://www.1necat.net/adventure/horse-racing)をご覧ください。
+- 称号については[実績・称号システム](https://www.1necat.net/guide/achivements)をご覧ください。
+- 馬主については[競馬](https://www.1necat.net/guide/horse-racing)をご覧ください。
 
 # 2. 経験値について
 
@@ -45,7 +45,7 @@ updated: 2026-10-06
 
 | 方法 | 効果 | 入手・条件 |
 | --- | --- | --- |
-| [はじまりのテセラ](https://www.1necat.net/adventure/tessera) | 1.5倍（パワーレベル 2,000 まで） | チュートリアルから入手できます。`/tessera` でセットしている間有効 |
+| [はじまりのテセラ](https://www.1necat.net/guide/tessera) | 1.5倍（パワーレベル 2,000 まで） | チュートリアルから入手できます。`/tessera` でセットしている間有効 |
 | mcMMO経験値ブースト券 | 1時間 2倍 | [冷めたハートをコジャクでぶち抜いて！熱く燃える秋の味覚ガチャ](https://www.1necat.net/announcements/20261002)から入手可能。複数使うと時間が延長されます |
 | パーティー | 最大 1.5倍 | 75マス以内に仲間がいるとき（「6. パーティーシステム」参照） |
 

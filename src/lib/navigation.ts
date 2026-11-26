@@ -31,7 +31,7 @@ export const WIKI_NAV: NavLink = {
   label: 'wiki',
   href: '/guide',
   icon: 'wiki',
-  match: ['/guide', '/life', '/economy', '/adventure', '/transport'],
+  match: ['/guide'],
 };
 
 /**

@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { getAnnouncementFilesLight } from '../../lib/content';
+import { getGuideArticleSlugs } from '@/lib/guide';
 import fs from 'fs';
 import path from 'path';
 
@@ -40,24 +41,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/life`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/economy`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/transport`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
       url: `${baseUrl}/keiba`,
       lastModified: currentDate,
       changeFrequency: 'daily',
@@ -74,12 +57,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: currentDate,
       changeFrequency: 'daily',
       priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/adventure`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.7,
     },
     {
       url: `${baseUrl}/qa`,
@@ -145,84 +122,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   }
 
-  // サーバーガイドページ
-  const serverGuideDir = path.join(process.cwd(), 'content', 'server-guide');
-  let serverGuidePages: MetadataRoute.Sitemap = [];
-
-  if (fs.existsSync(serverGuideDir)) {
-    const serverGuideFiles = fs.readdirSync(serverGuideDir).filter(file => file.endsWith('.md'));
-    serverGuidePages = serverGuideFiles.map((file) => ({
-      url: `${baseUrl}/server-guide/${file.replace('.md', '')}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.8,
-    }));
-  }
-
-  // 生活系ページ
-  const lifeDir = path.join(process.cwd(), 'content', 'life');
-  let lifePages: MetadataRoute.Sitemap = [];
-
-  if (fs.existsSync(lifeDir)) {
-    const lifeFiles = fs.readdirSync(lifeDir).filter(file => file.endsWith('.md'));
-    lifePages = lifeFiles.map((file) => ({
-      url: `${baseUrl}/life/${file.replace('.md', '')}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }));
-  }
-
-  // 経済系ページ
-  const economyDir = path.join(process.cwd(), 'content', 'economy');
-  let economyPages: MetadataRoute.Sitemap = [];
-
-  if (fs.existsSync(economyDir)) {
-    const economyFiles = fs.readdirSync(economyDir).filter(file => file.endsWith('.md'));
-    economyPages = economyFiles.map((file) => ({
-      url: `${baseUrl}/economy/${file.replace('.md', '')}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }));
-  }
-
-  // 移動系ページ
-  const transportDir = path.join(process.cwd(), 'content', 'transport');
-  let transportPages: MetadataRoute.Sitemap = [];
-
-  if (fs.existsSync(transportDir)) {
-    const transportFiles = fs.readdirSync(transportDir).filter(file => file.endsWith('.md'));
-    transportPages = transportFiles.map((file) => ({
-      url: `${baseUrl}/transport/${file.replace('.md', '')}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }));
-  }
-
-  // 冒険系ページ
-  const adventureDir = path.join(process.cwd(), 'content', 'adventure');
-  let adventurePages: MetadataRoute.Sitemap = [];
-
-  if (fs.existsSync(adventureDir)) {
-    const adventureFiles = fs.readdirSync(adventureDir).filter(file => file.endsWith('.md'));
-    adventurePages = adventureFiles.map((file) => ({
-      url: `${baseUrl}/adventure/${file.replace('.md', '')}`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }));
-  }
+  // wikiの記事ページ（/guide/記事ファイルの名前。公開している記事だけ）
+  const guidePages: MetadataRoute.Sitemap = getGuideArticleSlugs().map((slug) => ({
+    url: `${baseUrl}/guide/${slug}`,
+    lastModified: currentDate,
+    changeFrequency: 'monthly' as const,
+    priority: 0.7,
+  }));
 
   return [
     ...staticPages,
     ...announcementPages,
     ...patchNotePages,
-    ...serverGuidePages,
-    ...lifePages,
-    ...economyPages,
-    ...transportPages,
-    ...adventurePages,
+    ...guidePages,
   ];
 }

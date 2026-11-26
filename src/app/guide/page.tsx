@@ -1,17 +1,12 @@
-import {
-  getLifeFiles,
-  getEconomyFiles,
-  getAdventureFiles,
-  getTransportFiles,
-} from '../../../lib/content';
 import GuideClientPage from '@/components/GuideClientPage';
+import { getGuideCategories } from '@/lib/guide';
 
 export const metadata = {
-  title: 'いねさばの歩き方',
-  description: 'いねさばの便利機能やシステムをやりたいこと別・カテゴリ別に解説。くらし、経済、娯楽、交通の各分野のガイドを確認できます。',
+  title: 'いねさばwiki',
+  description: 'いねさばの独自機能や遊び方を、やりたいこと別にまとめたwikiです。土地・建築、お金・取引、育成、遊び・収集、交流・便利、街づくり・交通、ルール・規約の記事を探せます。',
   openGraph: {
-    title: 'いねさばの歩き方 | いねさば',
-    description: 'いねさばの便利機能やシステムをやりたいこと別・カテゴリ別に解説します。',
+    title: 'いねさばwiki | いねさば',
+    description: 'いねさばの独自機能や遊び方を、やりたいこと別にまとめたwikiです。',
     images: ['/server-icon.png'],
   },
 };
@@ -20,21 +15,8 @@ export const metadata = {
 export const revalidate = 3600;
 
 export default async function GuidePage() {
-  const lifeFiles = await getLifeFiles();
-  const economyFiles = await getEconomyFiles();
-  const adventureFiles = await getAdventureFiles();
-  const transportFiles = await getTransportFiles();
-
   // 日本時間の今日（YYYY-MM-DD）。サーバーとブラウザで表示がずれないようにここで決める
   const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Tokyo' });
 
-  return (
-    <GuideClientPage
-      lifeFiles={lifeFiles}
-      economyFiles={economyFiles}
-      adventureFiles={adventureFiles}
-      transportFiles={transportFiles}
-      today={today}
-    />
-  );
+  return <GuideClientPage categories={await getGuideCategories()} today={today} />;
 }
