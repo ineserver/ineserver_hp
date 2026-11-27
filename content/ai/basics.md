@@ -13,5 +13,5 @@
 
 - 質問や荒らしの報告は、[公式Discord](https://discord.gg/tdefsEKYhp)か、ゲーム内でスタッフに伝えてください。
 - [マップ](https://map.1necat.net)：ワールドを上から見る地図です。鉄道の路線もここで見られます。
-- [アイテム市場](https://www.1necat.net/market)：全アイテムの今の値段と値動きです。
+- [アイテム市場](https://www.1necat.net/market)：市場で扱うアイテムの今の値段と値動きです。
 - [競馬（i-keiba）](https://www.1necat.net/keiba)：いねさば競馬の情報です。

@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       { source: '/transport/rail', destination: '/guide/registration', permanent: true },
       // 路線図はマップに統合したため廃止
       { source: '/transport/route_map', destination: 'https://map.1necat.net', permanent: true },
+      // 記事名のつづりを直したため、古いURLを転送する（achivements → achievements、imageflame → imageframe）
+      { source: '/guide/achivements', destination: '/guide/achievements', permanent: true },
+      { source: '/guide/imageflame', destination: '/guide/imageframe', permanent: true },
       // wikiの記事は、分類に関係なく /guide/記事ファイルの名前 にまとめた。
       // 旧カテゴリ（くらし・経済・娯楽・交通）の一覧はwikiトップへ、記事は新しいURLへ転送する
       ...['life', 'economy', 'adventure', 'transport'].flatMap((category) => [

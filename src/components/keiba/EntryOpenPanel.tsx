@@ -111,7 +111,7 @@ export default function EntryOpenPanel({ race }: { race: RaceDetail }) {
               申請は、出走させる馬に乗って <code className="text-gray-700">/keiba entry {race.name} back</code>
               （レース後は申請した場所へ戻す）または <code className="text-gray-700">pickup</code>（引き上げ所へ戻す）
             </li>
-            <li>申請できるのは馬主のいる競走馬だけです。1頭が申請できるのは1レースだけで、1つのレースには1人の馬主につき1頭までです</li>
+            <li>申請できるのは馬主のいる競走馬だけです。1頭が申請できるのは1レースだけで、1つのレースには1人の馬主につき2頭までです</li>
             <li>
               締切前なら <code className="text-gray-700">/keiba cancel {race.name}</code> で取り消せます。
               {rules.entryFee ? `支払ったエントリー料は、${refunds.join('・')}で返金されます` : ''}

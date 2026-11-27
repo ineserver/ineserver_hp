@@ -153,9 +153,12 @@ function extractHeadings(markdown: string): string[] {
 // - 表や箇条書きの行の :command[/money top] は、同じ行の残り（表のほかの列など）を説明にする
 // - :::command 〜 ::: の中の行は、説明なし
 // 同じコマンドは1つにする（最初の説明を使う）
+// :command[〜] の形。中に [ ] が1組入っていてもよい（例：:command[/ch list [ページ]]）
+const COMMAND = String.raw`:command\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]`;
+
 const describe = (line: string) =>
   line
-    .replace(/:command\[[^\]\n]+\]/g, ' ')
+    .replace(new RegExp(COMMAND, 'g'), ' ')
     .replace(/^\s*(?:[-*+]|\d+\.)\s+/, '')
     .replace(/\|/g, ' ')
     .replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1')
@@ -185,8 +188,11 @@ function extractCommands(markdown: string): GuideCommand[] {
       inBlock = true;
       continue;
     }
-    for (const match of line.matchAll(/:command\[([^\]\n]+)\]/g)) {
-      const command = match[1].trim();
+    // 小見出し（### 〜）の中のコマンドは拾わない（説明が見出しの残りになってしまうため）
+    if (/^#{3,6}\s/.test(trimmed)) continue;
+    for (const match of line.matchAll(new RegExp(COMMAND, 'g'))) {
+      // 表の中では「|」を「\|」と書くので、元に戻す（例：<back\|pickup> → <back|pickup>）
+      const command = match[1].trim().replace(/\\\|/g, '|');
       if (command && !found.has(command)) found.set(command, describe(line));
     }
   }
@@ -200,7 +206,7 @@ const plainLine = (line: string) =>
     .replace(/^\s*[-*+]\s+/, '')
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/:command\[([^\]\n]+)\]/g, '$1')
+    .replace(new RegExp(COMMAND, 'g'), '$1')
     .replace(/<\/?[A-Za-z][^>]*>/g, '') // HTML のタグだけ外す（<プレイヤー名> のような書き方は残す）
     .replace(/\|/g, ' ')
     .replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1')

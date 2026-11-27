@@ -248,8 +248,8 @@ export default function TutorialClientPage() {
           <div className="markdown-content">
             <h1>いねさばに接続できました！</h1>
             <p>続いてメインのサーバーである、経済サーバーに移動してみましょう！</p>
-            <h2>最初にログインしたサーバーは「ロビーサーバー」です</h2>
-            <p>ロビーサーバーは、経済サーバーがメンテナンス時などの待機場になります。</p>
+            <h2>はじめてログインすると「ロビーサーバー」に入ります</h2>
+            <p>2回目からは、前回ログアウトしたサーバーから始まります。ロビーサーバーは、経済サーバーがメンテナンス時などの待機場になります。</p>
             <div className="rounded-2xl overflow-hidden mb-6 cursor-pointer" onClick={() => setModalImage({ src: 'https://img.1necat.net/2025-11-19_14.46.59.png', alt: 'いねさばロビー' })}>
               <Image
                 src="https://img.1necat.net/2025-11-19_14.46.59.png"

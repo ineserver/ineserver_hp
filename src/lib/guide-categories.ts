@@ -24,7 +24,7 @@ export const GUIDE_CATEGORIES: GuideCategory[] = [
   {
     title: '土地・建築',
     lead: '土地を手に入れて、家や建物を建てたい',
-    articles: ['land-purchase', 'land-protection', 'block-protection', 'trilogy', 'imageflame'],
+    articles: ['land-purchase', 'land-protection', 'block-protection', 'trilogy', 'imageframe'],
     related: ['address'],
   },
   {
@@ -42,12 +42,12 @@ export const GUIDE_CATEGORIES: GuideCategory[] = [
   {
     title: '遊び・収集',
     lead: '競馬やバトルで遊んだり、めずらしいものを集めたりしたい',
-    articles: ['horse-racing', 'arena', 'additems', 'hide-item', 'achivements'],
+    articles: ['horse-racing', 'arena', 'additems', 'hide-item', 'achievements'],
   },
   {
     title: '交流・便利',
     lead: 'ほかの人と話したり、毎日のプレイを楽にしたりしたい',
-    articles: ['chat', 'mail', 'status', 'sort', 'exp'],
+    articles: ['chat', 'status', 'sort', 'exp'],
   },
   {
     title: '街づくり・交通',

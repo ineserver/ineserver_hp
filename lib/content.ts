@@ -37,6 +37,9 @@ export interface ContentData {
   [key: string]: unknown;
 }
 
+// 設定欄に published: false と書いたお知らせは出さない（書いていなければ出す）
+const isPublished = (item: object) => (item as { published?: unknown }).published !== false
+
 // 軽量版: メタデータのみ取得（HTMLレンダリングなし）
 export function getAnnouncementFilesLight(): ContentData[] {
   const announcementDir = path.join(contentDirectory, 'announcements')
@@ -65,7 +68,7 @@ export function getAnnouncementFilesLight(): ContentData[] {
   function hasDate(obj: unknown): obj is { date: string } {
     return typeof obj === 'object' && obj !== null && 'date' in obj && typeof (obj as { date?: unknown }).date === 'string';
   }
-  return allAnnouncementsData.sort((a, b) => {
+  return allAnnouncementsData.filter(isPublished).sort((a, b) => {
     const dateA = hasDate(a) ? a.date : '';
     const dateB = hasDate(b) ? b.date : '';
     if (dateA < dateB) {
@@ -174,7 +177,7 @@ export async function getAnnouncementFiles(): Promise<ContentData[]> {
   function hasDate(obj: unknown): obj is { date: string } {
     return typeof obj === 'object' && obj !== null && 'date' in obj && typeof (obj as { date?: unknown }).date === 'string';
   }
-  return allAnnouncementsData.sort((a, b) => {
+  return allAnnouncementsData.filter(isPublished).sort((a, b) => {
     const dateA = hasDate(a) ? a.date : '';
     const dateB = hasDate(b) ? b.date : '';
     if (dateA < dateB) {
@@ -194,6 +197,11 @@ export async function getAnnouncementData(id: string): Promise<ContentData | nul
 
   const fileContents = fs.readFileSync(fullPath, 'utf8')
   const matterResult = parseFrontMatter(fileContents)
+
+  // 出さないお知らせは、URL を直接開いても「見つかりません」にする
+  if (!isPublished(matterResult.data)) {
+    return null
+  }
 
   // Markdownを HTMLに変換
   const processedContent = await remark()
