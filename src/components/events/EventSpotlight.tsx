@@ -98,7 +98,7 @@ function meshBackground(palette: PaletteColor[]) {
 
 // 札：ガイドの「NEW」「更新」と同じ形（角を少し丸めた塗りの札）。開催中はいねさばの緑、予告は記事の強調と同じ赤
 function StatusTag({ status, size = "md" }: { status: EventStatus | null; size?: "sm" | "md" }) {
-    const color = !status ? "bg-gray-500" : status.kind === "ongoing" ? "bg-[#5b8064]" : "bg-[#bf5550]";
+    const color = !status ? "bg-gray-500" : status.kind === "ongoing" ? "bg-[#5b8064]" : "bg-[#b04a45]";
     const box = size === "sm" ? "min-w-[2.5rem] px-1.5 py-1 text-[10px]" : "min-w-[3rem] px-2 py-1 text-xs";
     return (
         <span className={`inline-block flex-shrink-0 text-center font-bold leading-none whitespace-nowrap rounded text-white ${box} ${color}`}>
