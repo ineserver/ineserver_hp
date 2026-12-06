@@ -570,8 +570,17 @@ body {
 }
 
 /* 色指定 */
+/* 記事の赤字（:red[…]） */
 .text-red {
-    color: #bf5550;
+    color: #b04a45;
+}
+
+/* 記事の黄色いマーカー（:mark[…]） */
+.text-mark {
+    background-color: #fff3a8;
+    color: inherit;
+    padding: 0 0.15em;
+    border-radius: 2px;
 }
 
 .text-red-accent {

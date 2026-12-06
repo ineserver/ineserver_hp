@@ -125,7 +125,7 @@ export function getAnnouncementExcerpt(id: string, maxLength = 120): string {
     const text = line
       .replace(/!\[[^\]]*\]\([^)]*\)/g, '')       // 画像
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')     // リンク → 文字だけ
-      .replace(/:(?:command|red)\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]/g, '$1') // :command[/jobs shop] → /jobs shop、:red[…] → 中の文字
+      .replace(/:(?:command|red|mark)\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]/g, '$1') // :command[/jobs shop] → /jobs shop、:red[…]・:mark[…] → 中の文字
       .replace(/<[^>]+>/g, '')                     // HTMLタグ
       .replace(/https?:\/\/\S+/g, '')               // むき出しのURL
       .replace(/[*_`]/g, '')

@@ -140,13 +140,13 @@ function extractHeadings(markdown: string): string[] {
 // 同じコマンドは1つにする（最初の説明を使う）
 // :command[〜] の形。中に [ ] が1組入っていてもよい（例：:command[/ch list [ページ]]）
 const COMMAND = String.raw`:command\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]`;
-// 赤字 :red[〜]。文字だけにするときは中身を残す
-const RED = String.raw`:red\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]`;
+// 赤字 :red[〜]・黄色いマーカー :mark[〜]。文字だけにするときは中身を残す
+const COLOR = String.raw`:(?:red|mark)\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]`;
 
 const describe = (line: string) =>
   line
     .replace(new RegExp(COMMAND, 'g'), ' ')
-    .replace(new RegExp(RED, 'g'), '$1')
+    .replace(new RegExp(COLOR, 'g'), '$1')
     .replace(/^\s*(?:[-*+]|\d+\.)\s+/, '')
     .replace(/\|/g, ' ')
     .replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1')
@@ -187,7 +187,7 @@ function extractCommands(markdown: string): GuideCommand[] {
   return [...found].map(([command, description]) => ({ command, description }));
 }
 
-// 1行の Markdown から、飾り（リンク・太字・表の線・:command[]・:red[] など）を外して文字だけにする
+// 1行の Markdown から、飾り（リンク・太字・表の線・:command[]・:red[]・:mark[] など）を外して文字だけにする
 const plainLine = (line: string) =>
   line
     .replace(/^\s*>\s?/, '')
@@ -195,7 +195,7 @@ const plainLine = (line: string) =>
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(new RegExp(COMMAND, 'g'), '$1')
-    .replace(new RegExp(RED, 'g'), '$1')
+    .replace(new RegExp(COLOR, 'g'), '$1')
     .replace(/<\/?[A-Za-z][^>]*>/g, '') // HTML のタグだけ外す（<プレイヤー名> のような書き方は残す）
     .replace(/\|/g, ' ')
     .replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1')

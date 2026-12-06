@@ -3,7 +3,7 @@ import type { Node, Parent } from 'unist'
 
 // 記事・お知らせの独自の書き方（ディレクティブ）を HTML にする。
 //
-//   :名前[…]          文の中に書く      :command[/ds buy]（コマンド）・:red[…]（赤字）
+//   :名前[…]          文の中に書く      :command[/ds buy]（コマンド）・:red[…]（赤字）・:mark[…]（黄色いマーカー）
 //   :::名前 〜 :::    何行かを囲む      :::command（コピーできるコマンドの枠）・:::details{title="…"}（折りたたみ）
 //
 // ここに無い名前は、書いたとおりの文字に戻す。remark-directive は半角の「:」の直後を名前として読むため、
@@ -23,9 +23,12 @@ interface DirectiveNode extends Parent {
 }
 
 /** 使える名前（README の「独自の書き方」と合わせる） */
-const KNOWN = new Set(['command', 'details', 'red'])
+const KNOWN = new Set(['command', 'details', 'red', 'mark'])
 
-const USABLE = ':command[…]・:red[…]・:::command・:::details'
+/** 文の中にだけ書けるもの */
+const TEXT_ONLY = new Set(['red', 'mark'])
+
+const USABLE = ':command[…]・:red[…]・:mark[…]・:::command・:::details'
 
 const isDirective = (node: Node): node is DirectiveNode =>
     node.type === 'containerDirective' || node.type === 'leafDirective' || node.type === 'textDirective'
@@ -38,7 +41,7 @@ export default function remarkCustomDirectives() {
         visit(tree, (node: Node, index: number | undefined, parent: Parent | undefined) => {
             if (!isDirective(node)) return
 
-            if (!KNOWN.has(node.name) || (node.name === 'red' && node.type !== 'textDirective')) {
+            if (!KNOWN.has(node.name) || (TEXT_ONLY.has(node.name) && node.type !== 'textDirective')) {
                 const start = node.position?.start.offset
                 const end = node.position?.end.offset
                 const raw = start !== undefined && end !== undefined ? source.slice(start, end) : `:${node.name}`
@@ -85,6 +88,12 @@ export default function remarkCustomDirectives() {
             if (node.name === 'red') {
                 data.hName = 'span'
                 data.hProperties = { className: ['text-red'] }
+            }
+
+            // 黄色いマーカー：:mark[…]
+            if (node.name === 'mark') {
+                data.hName = 'mark'
+                data.hProperties = { className: ['text-mark'] }
             }
 
             // 折りたたみ：:::details{title="…"}
