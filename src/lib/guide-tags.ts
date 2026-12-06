@@ -1,12 +1,14 @@
 // wikiの記事に付ける札（ineを使うか・たまるか、職業ポイントを使うか・たまるか）。
 // 記事の設定欄に書く。例）tags: [ineがたまる, ポイントがたまる] または tags: ineがたまる、ポイントがたまる
-// 札は wikiトップのリスト（1行説明の前）と、記事のページ（題名の下）に出る。並びはここに書いた順
+// 札は wikiトップのリスト（題名の横）と、記事のページ（題名の下）に出る。並びはここに書いた順
+// 色は出す場所ごとに持つ。listClassName は wikiトップ、className は記事のページ。
+// wikiトップでは、通貨（ine＝紫、ポイント＝青）を色で、使うか・たまるかを塗り（利用）か枠線（たまる）かで見分ける
 
 export const GUIDE_TAGS = [
-  { label: 'ineを利用', className: 'bg-amber-100 text-amber-800' },
-  { label: 'ineがたまる', className: 'bg-amber-100 text-amber-800' },
-  { label: 'ポイントを利用', className: 'bg-sky-100 text-sky-800' },
-  { label: 'ポイントがたまる', className: 'bg-sky-100 text-sky-800' },
+  { label: 'ineを利用', className: 'bg-amber-100 text-amber-800', listClassName: 'bg-[#ECEAFD]' },
+  { label: 'ineがたまる', className: 'bg-amber-100 text-amber-800', listClassName: 'border border-[#7F77DD]' },
+  { label: 'ポイントを利用', className: 'bg-sky-100 text-sky-800', listClassName: 'bg-[#E2EFFB]' },
+  { label: 'ポイントがたまる', className: 'bg-sky-100 text-sky-800', listClassName: 'border border-[#378ADD]' },
 ] as const;
 
 export type GuideTag = (typeof GUIDE_TAGS)[number]['label'];
@@ -40,4 +42,9 @@ export function parseGuideTags(value: unknown): { tags: GuideTag[]; unknown: str
   return { tags, unknown: words.filter((word) => !isGuideTag(word)) };
 }
 
-export const guideTagClassName = (tag: GuideTag) => GUIDE_TAGS.find((item) => item.label === tag)?.className ?? '';
+/** 札の色。sm は wikiトップのリスト、md は記事のページ */
+export function guideTagClassName(tag: GuideTag, size: 'sm' | 'md'): string {
+  const item = GUIDE_TAGS.find((entry) => entry.label === tag);
+  if (!item) return '';
+  return size === 'sm' ? item.listClassName : item.className;
+}

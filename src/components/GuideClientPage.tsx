@@ -12,47 +12,28 @@ import { trackExternalLink, trackGuideCardClick, trackGuideCtaClick } from '@/li
 
 const DISCORD_URL = 'https://discord.gg/tdefsEKYhp';
 
-// ---- NEW・更新の印（以前のwikiトップと同じ条件） ----
+// ---- NEW の印 ----
 
-// 記事の added（追加した日）・updated（内容を更新した日）がこの日数以内なら印を付ける
+// 記事の added（追加した日）がこの日数以内なら NEW を付ける。
+// updated（内容を更新した日）は記事の設定欄に残すが、一覧には出さない
 const RECENT_DAYS = 30;
 
-type Freshness = { kind: 'new' } | { kind: 'updated'; date: string };
-
 // date・today はどちらも YYYY-MM-DD
-const isRecent = (date: string | undefined, today: string): date is string => {
+const isRecent = (date: string | undefined, today: string) => {
     if (!date) return false;
     const days = (Date.parse(today) - Date.parse(date)) / 86_400_000;
     return days >= 0 && days <= RECENT_DAYS;
 };
 
-// 追加した後に更新しても、追加から日が浅いうちは NEW のまま
-const getFreshness = (article: GuideArticle, today: string): Freshness | null => {
-    if (isRecent(article.added, today)) return { kind: 'new' };
-    if (isRecent(article.updated, today)) return { kind: 'updated', date: article.updated };
-    return null;
-};
-
-// 2026-11-01 → 11/1
-const formatShortDate = (date: string) => {
-    const [, month, day] = date.split('-').map(Number);
-    return `${month}/${day}`;
-};
-
-// NEW は緑で目立たせる。更新は「11/1更新」のように月日を付けて、薄い灰色で控えめにする（ineの札の黄色と紛れないように）
-const FreshBadge = ({ freshness }: { freshness: Freshness }) =>
-    freshness.kind === 'new' ? (
-        <span className="inline-block flex-shrink-0 text-center text-[10px] font-bold leading-none whitespace-nowrap rounded px-1.5 py-1 bg-[#5b8064] text-white">NEW</span>
-    ) : (
-        <span className="inline-block flex-shrink-0 text-center text-[10px] font-medium leading-none whitespace-nowrap rounded px-1.5 py-1 bg-gray-100 text-gray-500 tabular-nums">
-            {formatShortDate(freshness.date)}更新
-        </span>
-    );
+// NEW は緑で目立たせる
+const NewBadge = () => (
+    <span className="inline-block flex-shrink-0 text-center text-[10px] font-bold leading-none whitespace-nowrap rounded px-1.5 py-1 bg-[#5b8064] text-white">NEW</span>
+);
 
 // ---- 表示 ----
 
 const ArticleRow = ({ article, category, today }: { article: GuideArticle; category: string; today: string }) => {
-    const freshness = getFreshness(article, today);
+    const isNew = isRecent(article.added, today);
     const href = `/guide/${article.slug}`;
     return (
         <li>
@@ -61,20 +42,21 @@ const ArticleRow = ({ article, category, today }: { article: GuideArticle; categ
                 onClick={() => trackGuideCardClick(article.title, category, href)}
                 className="group block py-2.5"
             >
-                <span className="flex items-center gap-2">
+                {/* 1行目：題名 → NEW → 札（ineを利用など）。入りきらなければ、札はまとめて次の行に折り返す */}
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span className="text-[15px] font-semibold text-[#3b5c47] group-hover:underline underline-offset-2">{article.title}</span>
-                    {freshness && <FreshBadge freshness={freshness} />}
+                    {isNew && <NewBadge />}
+                    {article.tags.length > 0 && (
+                        <span className="flex flex-wrap gap-1">
+                            {article.tags.map((tag) => (
+                                <GuideTagBadge key={tag} tag={tag} />
+                            ))}
+                        </span>
+                    )}
                 </span>
-                {/* 札（ineを利用など）は1行説明の前に同じ行で並べ、説明は札のあとに続けて折り返す */}
-                {(article.tags.length > 0 || article.description) && (
-                    <span className="block mt-0.5 text-xs leading-relaxed text-gray-500">
-                        {article.tags.map((tag) => (
-                            <span key={tag} className="mr-1 align-[1px]">
-                                <GuideTagBadge tag={tag} />
-                            </span>
-                        ))}
-                        {article.description}
-                    </span>
+                {/* 2行目：1行説明だけ（折り返しても左端がそろう） */}
+                {article.description && (
+                    <span className="block mt-0.5 text-xs leading-relaxed text-gray-500">{article.description}</span>
                 )}
             </Link>
         </li>
@@ -167,7 +149,7 @@ const HelpLink = ({ link }: { link: (typeof HELP_LINKS)[number] }) => {
 
 interface GuideClientPageProps {
     categories: GuideCategoryView[];
-    /** 日本時間の今日（YYYY-MM-DD）。NEW・更新の印に使う */
+    /** 日本時間の今日（YYYY-MM-DD）。NEW の印に使う */
     today: string;
 }
 

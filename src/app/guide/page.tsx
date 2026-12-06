@@ -11,7 +11,7 @@ export const metadata = {
   },
 };
 
-// NEW・更新の印は今日の日付で決まるので、1時間ごとに作り直す
+// NEW の印は今日の日付で決まるので、1時間ごとに作り直す
 export const revalidate = 3600;
 
 export default async function GuidePage() {

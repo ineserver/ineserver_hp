@@ -25,7 +25,7 @@ export interface GuideArticle {
   title: string;
   /** 記事の設定欄の description（無ければ空） */
   description: string;
-  /** 追加した日・内容を更新した日（YYYY-MM-DD）。NEW・更新の印に使う */
+  /** 追加した日・内容を更新した日（YYYY-MM-DD）。added は NEW の印に使う。updated は記録用で、画面には出さない */
   added?: string;
   updated?: string;
   /** 札（ineを利用・ineがたまる・ポイントを利用・ポイントがたまる。src/lib/guide-tags.ts） */
