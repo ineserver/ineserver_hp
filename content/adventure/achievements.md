@@ -4,8 +4,6 @@ published: true
 description: 実績メニューの開き方と見方、称号の設定、ロードマップで目標を確かめる方法
 aliases: [アチーブメント, achievement, じっせき, しょうごう, 称号の付け方, 称号の外し方, 肩書き, ロードマップ, シークレット実績, 他の人の実績]
 updated: 2026-11-27
-type: system
-number: 4
 image: https://img.1necat.net/2025-12-10_02.54.34.png
 ---
 

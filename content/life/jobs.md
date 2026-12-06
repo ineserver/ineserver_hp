@@ -1,9 +1,7 @@
 ---
 title: 職業
 published: true
-type: utility
 image: https://img.1necat.net/2025-12-29_22.00.42.png
-number: 2
 description: 職業の選び方と職業ポイントの使い道、デイリークエストでineを稼ぐ方法
 tags: [ineがたまる, ポイントを利用, ポイントがたまる]
 aliases: [Jobs, ジョブ, 仕事, 就職, 職業ポイント, 職業レベル, デイリークエスト, クエスト, ポイントショップ, ブーストタイム]

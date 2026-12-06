@@ -1,8 +1,6 @@
 ---
 title: メール
 published: false
-type: utility
-number: 6
 image: https://img.1necat.net/2025-12-07_15.59.21.png
 ---
 

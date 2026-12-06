@@ -1,8 +1,6 @@
 ---
 title: 職業ポイント（便利コマンドの購入）
 published: true
-type: license
-number: 1
 image: https://img.1necat.net/2025-12-07_16.25.56.png
 description: 職業ポイントで買える機能の一覧と価格、購入コマンド、職業レベルによる割引
 tags: [ポイントを利用]

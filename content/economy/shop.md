@@ -1,8 +1,6 @@
 ---
 title: お店を作る・お店で買う
 published: true
-type: item
-number: 2
 image: https://img.1necat.net/2025-06-24_23.13.49.png
 description: アイテムが浮いて見えるショップを作り、商品と価格を設定して、削除するまでの手順
 tags: [ineを利用, ineがたまる]

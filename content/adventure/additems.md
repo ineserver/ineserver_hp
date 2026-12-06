@@ -1,8 +1,6 @@
 ---
 title: いねさば独自の追加アイテム
 published: true 
-type: item
-number: 3
 image: https://img.1necat.net/2025-11-29_01.41.15.png
 updated: 2026-11-27
 description: 採掘やモブ討伐、釣りなどで手に入る独自アイテムの入手方法と、食べ物の満腹度の一覧

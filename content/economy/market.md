@@ -1,8 +1,6 @@
 ---
 title: アイテム市場取引
 published: true
-type: item
-number: 1
 image: https://img.1necat.net/71f67a1c30c776ef8e2e9af77bdf9c6c.png
 description: 売買によって価格が変わるアイテム市場を開き、アイテムを購入・売却する方法
 tags: [ineを利用, ineがたまる]

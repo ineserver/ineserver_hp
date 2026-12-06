@@ -1,8 +1,6 @@
 ---
 title: 意思ステータス（今の状態の表示）
 published: true
-type: utility
-number: 3
 image: https://img.1necat.net/2025-12-07_15.52.55.png
 description: 作業中・離席中などの今の自分の状態をTABに表示して、他のプレイヤーに伝える方法
 aliases: [ステータス, 状態, AFK, 離席, 放置, 作業中, 撮影中, 雑談歓迎, ねこ, TABリスト]

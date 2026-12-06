@@ -1,8 +1,6 @@
 ---
 title: 自動整理機能
 published: true 
-type: utility
-number: 4
 image: https://img.1necat.net/2025-12-07_15.54.25.png
 description: チェストやインベントリのアイテムを、ホットキーやコマンドで整理する方法
 aliases: [整理, 整頓, ソート, 並び替え, チェスト整理, インベントリ整理, ホットキー, 一括補充, 一括回収]

@@ -3,8 +3,6 @@ title: アブソリュート（育つ道具）
 published: true
 description: 使い方に合わせて1本ずつ違う風に育つ道具の、入手方法・育て方・継承のしかた
 aliases: [absolute, あぶそりゅーと, アブソ, 育てる道具, 素質, 癖, 完成体, ダ・カーポ, ダカーポ, 継承の譜]
-type: system
-number: 6
 image: https://img.1necat.net/2026-11-02_02.43.05.png
 added: 2026-11-02
 updated: 2026-11-27

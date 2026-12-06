@@ -1,8 +1,6 @@
 ---
 title: お金の基本操作
 published: true
-type: other
-number: 2
 image: https://img.1necat.net/2026-08-10_02.24.07.png
 description: 所持金の確認、ほかのプレイヤーへの送金、所持金ランキングの表示に使うコマンドの一覧
 aliases: [所持金, 残高, 送金, お財布, 財布, マネー, 所持金ランキング, お金を送る, お金を渡す]

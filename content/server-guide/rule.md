@@ -4,7 +4,7 @@ description: 全サーバー共通のルールと、経済サーバー・ロビ�
 aliases: [ルール, きまり, 規則, 禁止行為, BAN, 処罰, 荒らし, PvP, 許可MOD, トラップタワー]
 published: true
 type: rule
-number: 1
+order: 1
 ---
 ## まとめ
 

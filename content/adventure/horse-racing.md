@@ -1,8 +1,6 @@
 ---
 title: 競馬
 published: true
-type: game
-number: 2
 image: https://img.1necat.net/2026-07-31_20.33.47.png
 description: 馬券を買ってレースを予想する方法と、馬主として馬を育ててレースに出す方法
 tags: [ineを利用, ineがたまる]

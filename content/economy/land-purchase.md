@@ -1,8 +1,6 @@
 ---
 title: 土地の購入・管理
 published: true
-type: license
-number: 2
 image: https://img.1necat.net/2025-03-21_21.02.15.png
 description: 看板から土地を購入する方法と、メニューでの管理、メンバーの追加、売却のしかた
 tags: [ineを利用]

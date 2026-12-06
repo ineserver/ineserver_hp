@@ -1,8 +1,6 @@
 ---
 title: テセラ（身体強化アイテム）
 published: true
-type: system
-number: 5
 image: https://img.1necat.net/2026-09-11_20.00.24.png
 updated: 2026-11-27
 description: 身体強化アイテム「テセラ」の入手、適用、修理の方法と、現在あるテセラの一覧

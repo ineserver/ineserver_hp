@@ -1,8 +1,6 @@
 ---
 title: マーカー登録・広告機能 
 published: true 
-type: other 
-number: 1
 description: 自分のお店をマップにマーカーとして登録し、期間を決めて広告を出す方法と費用
 tags: [ineを利用]
 aliases: [マップマーカー, 店舗登録, お店の登録, マップに載せる, 商業施設, 広告, 宣伝, 集客, PR, Ads]

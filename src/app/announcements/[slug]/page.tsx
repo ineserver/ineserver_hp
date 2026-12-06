@@ -7,7 +7,6 @@ import StructuredData from '@/components/StructuredData';
 const config = {
   title: 'お知らせ',
   description: 'サーバーの重要な情報やアップデート情報をお知らせします',
-  apiEndpoint: '/api/announcements',
   basePath: '/announcements',
   icon: 'bullhorn' as const,
   color: 'text-red-600',

@@ -4,7 +4,6 @@ import { getServerGuideFiles, ContentData } from '../../../lib/content';
 
 const config = {
     title: 'サーバーガイド',
-    apiEndpoint: '/api/server-guide',
     basePath: '/server-guide',
     icon: 'flag' as const,
     color: 'text-[#5b8064]',

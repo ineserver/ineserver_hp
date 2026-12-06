@@ -2,7 +2,7 @@
 title: 中心地の土地利用について
 published: true
 type: rule
-number: 3
+order: 3
 updated: 2026-11-26
 description: 中心地の範囲と、中心地とそれ以外の場所で建築するときの土地利用の決まり
 aliases: [中心部, 土地購入, 土地代, 白椿駅, 環状1号線, 建築制限, 高さ制限, 勝手に建築, 撤去]

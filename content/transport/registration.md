@@ -1,8 +1,6 @@
 ---
 title: 交通の登録（道路・鉄道のガイドライン）
 published: true
-type: guideline
-number: 1
 image: 
 description: 道路や鉄道を作るときの決まりと、登録の段階・流れ・規格、申請のテンプレート
 aliases: [線路, レール, 国道, 地域道, 生活道路, 仮登録, 道路申請, 鉄道申請, 路線記号, 駅番号]

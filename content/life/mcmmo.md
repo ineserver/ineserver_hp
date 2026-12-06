@@ -3,8 +3,6 @@ title: スキルシステム (mcMMO)
 description: 行動で育つスキルとパワーレベルの仕組み、経験値の増やし方、各スキルの効果
 aliases: [スキル, 熟練度, パワーレベル, レベル上げ, スキルレベル, アクティブスキル, パーティー, ブースト券, 経験値の減衰, エムシーエムエムオー]
 published: true
-type: utility
-number: 1
 image: https://img.1necat.net/2025-12-07_15.49.58.png
 updated: 2026-11-27
 ---

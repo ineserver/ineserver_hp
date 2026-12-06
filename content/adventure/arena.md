@@ -1,8 +1,6 @@
 ---
 title: アリーナ（モンスター討伐バトル）
 published: true
-type: game
-number: 1
 image: https://img.1necat.net/2023-09-12_10.10.08.png
 description: モンスターの波を耐え抜いてナゲットを集め、報酬と交換するアリーナの遊び方
 aliases: [arena, ありーな, PvE, モンスター討伐, ウェーブ, ナゲット, Village, Valley, クラス強化]

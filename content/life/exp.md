@@ -1,8 +1,6 @@
 ---
 title: 経験値のアイテム化
 published: true
-type: utility
-number: 5
 image: https://img.1necat.net/2025-12-07_15.56.37.png
 updated: 2026-11-27
 description: 経験値をボトルに詰めてアイテムとして保存し、持ち運びや取引に使う方法

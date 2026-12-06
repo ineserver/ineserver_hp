@@ -1,8 +1,6 @@
 ---
 title: 土地の保護
 published: true
-type: protection
-number: 1
 image: https://img.1necat.net/2025-11-25_03.28.38.png
 description: 木の棒で範囲を選び、土地を保護して自分以外が編集できないようにする方法
 aliases: [土地保護, 保護, リージョン, Region, WorldGuard, ワールドガード, 範囲選択, 木の棒, フラグ, 荒らし対策]

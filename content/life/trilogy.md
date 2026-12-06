@@ -4,8 +4,6 @@ description: 資材と手数料を払って、一括設置・設計図・道路�
 tags: [ineを利用]
 aliases: [Trilogy, とりろじー, 自動建築, 一括設置, 設計図, 掘削, 整地, 測量杖, 道路, 線路]
 published: true
-type: utility
-number: 9
 image: https://img.1necat.net/2026-11-13_17.18.35.png
 added: 2026-11-13
 updated: 2026-11-27

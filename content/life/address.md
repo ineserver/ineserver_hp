@@ -1,8 +1,6 @@
 ---
 title: 市町村・字（あざ）・敷地についてのガイドライン
 published: true
-type: guideline
-number: 1
 image: 
 description: 市町村や字（あざ）に名前を付けるための条件と申請の方法、敷地（私有地）の扱い
 aliases: [あざ, 地名, 町名, 市名, 字名, 地区名, 命名権, 命名申請, 私有地, 市役所]

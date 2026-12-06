@@ -53,7 +53,7 @@ npm start
 ```
 src/
 ├── app/                    # Next.js App Router ページ
-│   ├── api/               # API Routes（メンテナンス情報・パッチノートなど）
+│   ├── api/               # API Routes（サーバーの状態・メンテナンス情報・イベントカレンダー）
 │   ├── guide/             # いねさばwiki（/guide）
 │   │   ├── [slug]/        # 記事ページ（/guide/記事名）
 │   │   ├── search-index.json/  # 検索用の本文データ（ビルドのときに作る）
@@ -115,7 +115,7 @@ image: https://img.1necat.net/...     # 任意：SNS などで共有したとき
 
 - `tags`・`aliases` は `[a, b]` の形でも、`a、b` のように「、」で区切っても書けます。
 - 札は `ineを利用`・`ineがたまる`・`ポイントを利用`・`ポイントがたまる` の4つだけです（[`src/lib/guide-tags.ts`](src/lib/guide-tags.ts)）。ほかの言葉は出しません（ビルドのログに警告が出ます）。
-- 以前使っていた `type`・`number`・`externalLink` は、wiki では使いません（残っていても問題ありません）。
+- `type`・`number`・`externalLink` は、wiki では使いません。ただしルール・規約の記事（`content/server-guide/`）は `/server-guide` の一覧にも出るので、`type: rule`（「ルール・規約」の見出しにまとめる）と `order`（並び順。小さい順に並ぶ）を書きます。`externalLink` を書くと、その一覧では外のページへのリンクになります。
 
 #### 本文の組み立て
 
