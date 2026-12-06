@@ -576,7 +576,7 @@ body {
 
 /* 縦の間隔をそろえた本文（.markdown-content を .article-flow で囲む。今は wikiの記事ページだけ）
    見た目の間隔（字の上端・下端、面や線の端どうし）を次の値にする：
-   見出しの下 12（下線付きの大見出しは線から 16）・ブロックの間 16・小見出しの上 32・大見出しの上 48。
+   見出しの下 12（下線付きの大見出しは線から 16）・ブロックの間 24・小見出しの上 40・大見出しの上 56。
    字の箱には上下に行間の余白（--lead-top・--lead-bottom）があるので、その分を margin から引く。
    前の要素の margin-bottom（負）と次の要素の margin-top（正）は重なって足されるので、見た目の間隔が決めた値になる */
 
@@ -639,12 +639,12 @@ body {
 
 /* ブロック（段落・箇条書き・コマンド・表・折りたたみ）の間 */
 .article-flow .markdown-content > * + * {
-    margin-top: calc(1rem - var(--lead-top));
+    margin-top: calc(1.5rem - var(--lead-top));
 }
 
 /* 小見出しの上 */
 .article-flow .markdown-content > * + :is(h3, h4, h5, h6) {
-    margin-top: calc(2rem - var(--lead-top));
+    margin-top: calc(2.5rem - var(--lead-top));
 }
 
 /* 小見出しの下 */
@@ -659,7 +659,12 @@ body {
 
 /* 大見出しの上 */
 .article-flow .markdown-content > * + :is(h1, h2) {
-    margin-top: calc(3rem - var(--lead-top));
+    margin-top: calc(3.5rem - var(--lead-top));
+}
+
+/* 緑の帯の大見出し（h1）のすぐ下に下線の大見出し（h2）が続くときは、見出しの下と同じ */
+.article-flow .markdown-content > h1 + h2 {
+    margin-top: calc(1rem - var(--lead-top));
 }
 
 /* 字の上下にある行間の余白を切る（箱の上端・下端を字の上端・下端にして、margin の値をそのまま見た目の間隔にする）。
