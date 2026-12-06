@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import Header from '@/components/Header';
 
-import { ContentData } from '../../lib/content';
+import { ContentData } from '@/lib/content';
 
 interface AnnouncementsClientPageProps {
     announcements: ContentData[];

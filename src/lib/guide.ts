@@ -1,16 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import kuromoji from 'kuromoji';
-import { parseFrontMatter } from '../../lib/front-matter-parser';
-import {
-  getAdventureData,
-  getEconomyData,
-  getLifeData,
-  getServerGuideData,
-  getTransportData,
-  type ContentData,
-} from '../../lib/content';
-import { GUIDE_CATEGORIES } from './guide-categories';
+import { parseFrontMatter } from './front-matter-parser';
+import { getGuideData, type ContentData } from './content';
+import { GUIDE_CATEGORIES, GUIDE_CATEGORIES_FILE } from './guide-categories';
 import { normalize, type GuideSearchIndex, type SearchField, type SearchFieldKind } from './guide-search';
 import { parseGuideTags, splitList, type GuideTag } from './guide-tags';
 import { COMMANDS_HEADING, SUMMARY_HEADING } from './guide-sections';
@@ -18,20 +11,11 @@ import { isValidElement, type ReactNode } from 'react';
 import { faqData } from './faq-data';
 
 // wiki（/guide）の記事を読む。
-// 記事ファイルは今までどおり content/ の下のフォルダ（life・economy など）に置いたままにし、
-// URLはフォルダに関係なく /guide/記事ファイルの名前 にする（分類を変えてもURLが変わらないように）
-
-const FOLDERS = {
-  life: getLifeData,
-  economy: getEconomyData,
-  adventure: getAdventureData,
-  transport: getTransportData,
-  'server-guide': getServerGuideData,
-} as const;
-
-type Folder = keyof typeof FOLDERS;
+// 記事ファイルは content/guide/ に置き、URL は /guide/記事ファイルの名前 にする。
+// 分類（wikiトップの見出し）は content/guide/_categories.yml で決めるので、分類を変えても URL は変わらない
 
 const contentDirectory = path.join(process.cwd(), 'content');
+const guideDirectory = path.join(contentDirectory, 'guide');
 
 /** wikiトップのリストと絞り込みに使う、記事1本分の情報（本文は持たない） */
 export interface GuideArticle {
@@ -67,7 +51,6 @@ export interface GuideCategoryView {
 
 interface ArticleFile {
   slug: string;
-  folder: Folder;
   published: boolean;
   title: string;
   description: string;
@@ -246,43 +229,34 @@ const asDate = (value: unknown) => (typeof value === 'string' && /^\d{4}-\d{2}-\
 
 // 全部の記事ファイルを読む（非公開も含む。書き間違いの確かめに使うため）
 function readArticleFiles(): ArticleFile[] {
+  if (!fs.existsSync(guideDirectory)) return [];
   const files: ArticleFile[] = [];
-  for (const folder of Object.keys(FOLDERS) as Folder[]) {
-    const dir = path.join(contentDirectory, folder);
-    if (!fs.existsSync(dir)) continue;
-    for (const name of fs.readdirSync(dir)) {
-      if (!name.endsWith('.md')) continue;
-      const raw = fs.readFileSync(path.join(dir, name), 'utf8').replace(/\r\n/g, '\n');
-      const { data, content } = parseFrontMatter(raw);
-      const { tags, unknown } = parseGuideTags(data.tags);
-      if (unknown.length > 0) {
-        console.warn(`wiki：content/${folder}/${name} の tags にある「${unknown.join('、')}」は決まった札（src/lib/guide-tags.ts）ではないので出しません`);
-      }
-      files.push({
-        slug: name.replace(/\.md$/, ''),
-        folder,
-        published: data.published !== false,
-        title: typeof data.title === 'string' ? data.title.trim() : name,
-        description: typeof data.description === 'string' ? data.description.trim() : '',
-        added: asDate(data.added),
-        updated: asDate(data.updated),
-        tags,
-        headings: extractHeadings(content),
-        commands: extractCommands(content),
-        body: extractBody(content),
-        aliases: splitList(data.aliases),
-      });
+  for (const entry of fs.readdirSync(guideDirectory, { withFileTypes: true })) {
+    const name = entry.name;
+    if (entry.isDirectory()) {
+      console.warn(`wiki：content/guide/${name}/ の中は読みません（記事は content/guide/ の直下に置いてください）`);
+      continue;
     }
-  }
-
-  // 記事のURLは /guide/記事ファイルの名前 なので、フォルダが違っても同じ名前は使えない
-  const seen = new Map<string, Folder>();
-  for (const file of files) {
-    const other = seen.get(file.slug);
-    if (other) {
-      throw new Error(`wiki：記事ファイルの名前「${file.slug}」が content/${other} と content/${file.folder} の両方にあります。どちらかの名前を変えてください`);
+    if (!name.endsWith('.md')) continue;
+    const raw = fs.readFileSync(path.join(guideDirectory, name), 'utf8').replace(/\r\n/g, '\n');
+    const { data, content } = parseFrontMatter(raw);
+    const { tags, unknown } = parseGuideTags(data.tags);
+    if (unknown.length > 0) {
+      console.warn(`wiki：content/guide/${name} の tags にある「${unknown.join('、')}」は決まった札（src/lib/guide-tags.ts）ではないので出しません`);
     }
-    seen.set(file.slug, file.folder);
+    files.push({
+      slug: name.replace(/\.md$/, ''),
+      published: data.published !== false,
+      title: typeof data.title === 'string' ? data.title.trim() : name,
+      description: typeof data.description === 'string' ? data.description.trim() : '',
+      added: asDate(data.added),
+      updated: asDate(data.updated),
+      tags,
+      headings: extractHeadings(content),
+      commands: extractCommands(content),
+      body: extractBody(content),
+      aliases: splitList(data.aliases),
+    });
   }
   return files;
 }
@@ -308,7 +282,7 @@ const toArticle = (read: Reader | null, { slug, title, description, added, updat
 });
 
 /**
- * wikiトップのリスト（src/lib/guide-categories.ts の分類どおり）。
+ * wikiトップのリスト（content/guide/_categories.yml の分類どおり）。
  * 書き間違い（無い記事の名前）と、同じ記事を2つの分類に入れたときはビルドを止めて知らせる。
  * どの分類にも入っていない公開記事は、ビルドのログに警告を出す（リストには出ない）
  */
@@ -319,7 +293,7 @@ export async function getGuideCategories(): Promise<GuideCategoryView[]> {
 
   const check = (slug: string, where: string) => {
     if (!bySlug.has(slug)) {
-      throw new Error(`wiki：src/lib/guide-categories.ts の「${where}」にある「${slug}」という記事が見つかりません（記事ファイルの名前を確かめてください）`);
+      throw new Error(`wiki：${GUIDE_CATEGORIES_FILE} の「${where}」にある「${slug}」という記事が見つかりません（記事ファイルの名前を確かめてください）`);
     }
   };
 
@@ -338,7 +312,7 @@ export async function getGuideCategories(): Promise<GuideCategoryView[]> {
 
   for (const file of files) {
     if (file.published && !placed.has(file.slug)) {
-      console.warn(`wiki：記事「${file.slug}」（content/${file.folder}）はどの分類にも入っていないので、wikiトップのリストに出ません`);
+      console.warn(`wiki：記事「${file.slug}」（content/guide/${file.slug}.md）はどの分類にも入っていないので、wikiトップのリストに出ません`);
     }
   }
 
@@ -479,7 +453,7 @@ export function getGuideArticleSlugs(): string[] {
 export async function getGuideArticleData(slug: string): Promise<ContentData | null> {
   const file = readArticleFiles().find((item) => item.slug === slug);
   if (!file || !file.published) return null;
-  return FOLDERS[file.folder](slug);
+  return getGuideData(slug);
 }
 
 /** 記事が入っている分類の見出し（パンくずに使う）。どこにも入っていなければ null */

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import ContentListPage from '@/components/ContentListPage';
-import { getServerGuideFiles, ContentData } from '../../../lib/content';
+import { getServerGuideFiles, ContentData } from '@/lib/content';
 
 const config = {
     title: 'サーバーガイド',

@@ -1,5 +1,5 @@
 import ContentArticlePage from '@/components/ContentArticlePage';
-import { getAnnouncementData, getAnnouncementFilesLight } from '../../../../lib/content';
+import { getAnnouncementData, getAnnouncementFilesLight } from '@/lib/content';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';

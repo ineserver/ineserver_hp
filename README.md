@@ -64,20 +64,16 @@ src/
 │   ├── tutorial/          # チュートリアルページ
 │   └── ...                # market・keiba・bans など
 ├── components/            # 共通コンポーネント
-└── lib/                   # ユーティリティ関数
-    ├── guide-categories.ts  # wikiトップの分類と、そこに並べる記事
+└── lib/                   # ユーティリティ関数（記事の読み込み・独自の書き方など）
     ├── guide-tags.ts        # 記事の札（ineを利用 など）
     └── faq-data.tsx         # よくある質問の中身（ページと AI の両方が読む）
 
-content/                   # Markdownコンテンツ
-├── life/                  # wikiの記事（フォルダは整理用。URLには関係しない）
-├── economy/               #   〃
-├── adventure/             #   〃
-├── transport/             #   〃
-├── server-guide/          #   〃
-├── ai/basics.md           # AI検索だけが読む、サーバーの基本情報
+content/                   # 文章。記事やお知らせを書くときは、ここだけ見ればよい
+├── guide/                 # wikiの記事（/guide/記事名）。全部この直下に置く
+│   └── _categories.yml    # wikiトップの分類と、そこに並べる記事
 ├── announcements/         # お知らせ記事
-└── patch-notes/           # パッチノート
+├── patch-notes/           # パッチノート
+└── ai/basics.md           # AI検索だけが読む、サーバーの基本情報
 ```
 
 ---
@@ -88,14 +84,14 @@ content/                   # Markdownコンテンツ
 
 #### 置き場所とURL
 
-- 記事は `content/` の下の `life`・`economy`・`adventure`・`transport`・`server-guide` のどれかに `記事名.md` で置きます。
-- URL はフォルダに関係なく **`/guide/記事名`** です（例：`content/economy/land-purchase.md` → `/guide/land-purchase`）。分類を変えても URL は変わりません。
-- フォルダが違っても、同じ記事名は使えません（ビルドがエラーで止まります）。
+- 記事は `content/guide/記事名.md` に置きます。
+- URL は **`/guide/記事名`** です（例：`content/guide/land-purchase.md` → `/guide/land-purchase`）。分類を変えても URL は変わりません。
+- `content/guide/` の中にフォルダを作っても、その中は読みません（ビルドのログに警告が出ます）。
 - 以前の URL（`/life/記事名`・`/server-guide/記事名` など）は `/guide/記事名` に転送されます（`next.config.ts`）。
 
 #### wikiトップに並べる
 
-- wikiトップの分類と、そこに並べる記事は [`src/lib/guide-categories.ts`](src/lib/guide-categories.ts) に書きます。記事名（`.md` を除いたもの）を、出したい順に `articles` に並べてください。
+- wikiトップの分類と、そこに並べる記事は [`content/guide/_categories.yml`](content/guide/_categories.yml) に書きます。記事名（`.md` を除いたもの）を、出したい順に `articles` に並べてください（書き方はファイルの先頭）。
 - どの分類にも入れていない公開記事は、記事ページはありますが wikiトップのリストには出ません（ビルドのログに警告が出ます）。
 
 #### Frontmatter（設定欄）
@@ -115,7 +111,7 @@ image: https://img.1necat.net/...     # 任意：SNS などで共有したとき
 
 - `tags`・`aliases` は `[a, b]` の形でも、`a、b` のように「、」で区切っても書けます。
 - 札は `ineを利用`・`ineがたまる`・`ポイントを利用`・`ポイントがたまる` の4つだけです（[`src/lib/guide-tags.ts`](src/lib/guide-tags.ts)）。ほかの言葉は出しません（ビルドのログに警告が出ます）。
-- `type`・`number`・`externalLink` は、wiki では使いません。ただしルール・規約の記事（`content/server-guide/`）は `/server-guide` の一覧にも出るので、`type: rule`（「ルール・規約」の見出しにまとめる）と `order`（並び順。小さい順に並ぶ）を書きます。`externalLink` を書くと、その一覧では外のページへのリンクになります。
+- `type`・`number`・`externalLink` は、wiki では使いません。ただし `type: rule` と書いた記事（ルール・規約）は、`/server-guide` の一覧にも出ます。その一覧では `order`（小さい順）で並び、`externalLink` を書くと外のページへのリンクになります。
 
 #### 本文の組み立て
 

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { getAnnouncementFiles } from '../../../lib/content';
+import { getAnnouncementFiles } from '@/lib/content';
 import AnnouncementsClientPage from '@/components/AnnouncementsClientPage';
 
 export default async function AnnouncementsPage() {

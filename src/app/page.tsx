@@ -1,9 +1,9 @@
 ﻿import Header from "@/components/Header";
 import HomePageClient, { Event } from "@/components/HomePageClient";
 import type { NewsByTab, NewsItem } from "@/components/NewsSection";
-import { getAnnouncementExcerpt, getAnnouncementFilesLight } from "../../lib/content";
+import { getAnnouncementExcerpt, getAnnouncementFilesLight } from "@/lib/content";
 import { getAllPatchNotes } from "@/lib/patch-notes";
-import { getBandPalette } from "../../lib/image-color";
+import { getBandPalette } from "@/lib/image-color";
 
 export const revalidate = 60;
 

@@ -1,17 +1,11 @@
-// wikiトップ（/guide）のリストの分類。
-// このファイルを書き換えるだけで、wikiトップのリストが変わる。
-//
-// ■ 書き方
-// - 分類は、この並びのとおり上から表示する
-// - title    ：分類の見出し（名詞）
-// - lead     ：見出しの下に出す1行（「〜したい」）
-// - articles ：この分類に置く記事。記事ファイルの名前（.md を除いたもの）を、表示したい順に並べる
-//              例）content/economy/land-purchase.md → 'land-purchase'
-//              1つの記事は、どれか1つの分類にだけ入れる
-// - related  ：（無くてもよい）ほかの分類に置いた記事のうち、ここでも案内したいもの。
-//              リストの下に「関連：〇〇」と小さく出す
-//
-// 記事の題名と1行説明は、各記事の設定欄（title・description）から読む。ここには書かない。
+import fs from 'fs';
+import path from 'path';
+import { load } from 'js-yaml';
+
+// wikiトップ（/guide）のリストの分類を content/guide/_categories.yml から読む。
+// 分類と、そこに並べる記事を変えるときは、そのファイルだけを書き換える（書き方はファイルの先頭）。
+
+export const GUIDE_CATEGORIES_FILE = 'content/guide/_categories.yml';
 
 export interface GuideCategory {
   title: string;
@@ -20,43 +14,43 @@ export interface GuideCategory {
   related?: string[];
 }
 
-export const GUIDE_CATEGORIES: GuideCategory[] = [
-  {
-    title: '土地・建築',
-    lead: '土地を手に入れて、家や建物を建てたい',
-    articles: ['land-purchase', 'land-protection', 'block-protection', 'trilogy', 'imageframe'],
-    related: ['address'],
-  },
-  {
-    title: 'お金・取引',
-    lead: 'お金を稼いで、ものを売り買いしたい',
-    articles: ['money', 'market', 'shop', 'marker', 'buycommand'],
-    related: ['jobs'],
-  },
-  {
-    title: '育成',
-    lead: '職業やスキルを育てて、強くなりたい',
-    articles: ['jobs', 'mcmmo', 'tessera', 'absolute'],
-    related: ['buycommand'],
-  },
-  {
-    title: '遊び・収集',
-    lead: '競馬やバトルで遊んだり、めずらしいものを集めたりしたい',
-    articles: ['horse-racing', 'arena', 'additems', 'hide-item', 'achievements'],
-  },
-  {
-    title: '交流・便利',
-    lead: 'ほかの人と話したり、毎日のプレイを楽にしたりしたい',
-    articles: ['chat', 'status', 'sort', 'exp'],
-  },
-  {
-    title: '街づくり・交通',
-    lead: 'みんなで街や道路・鉄道をつくりたい',
-    articles: ['registration', 'address'],
-  },
-  {
-    title: 'ルール・規約',
-    lead: '遊ぶ前に、守ることを知っておきたい',
-    articles: ['rule', 'terms_of_service', 'prohibited_items', 'building_restrictions', 'allowed_mods'],
-  },
-];
+const fail = (message: string): never => {
+  throw new Error(`wiki：${GUIDE_CATEGORIES_FILE} の${message}`);
+};
+
+const isStringList = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string' && item.trim() !== '');
+
+// 書き間違い（項目の抜け・形の違い）は、ビルドを止めて知らせる
+function readGuideCategories(): GuideCategory[] {
+  const file = path.join(process.cwd(), GUIDE_CATEGORIES_FILE);
+  if (!fs.existsSync(file)) fail('ファイルが見つかりません');
+  let data: unknown;
+  try {
+    data = load(fs.readFileSync(file, 'utf8'));
+  } catch (error) {
+    // YAML の書き方の間違い（かっこの閉じ忘れ・字下げのずれなど）。何行目かも出す
+    return fail(`書き方が YAML として読めません（${error instanceof Error ? error.message.split('\n')[0] : String(error)}）`);
+  }
+  if (!Array.isArray(data)) return fail('中身は「- title: 〜」で始まる分類の並びにしてください');
+
+  return data.map((item: unknown, i): GuideCategory => {
+    const where = `${i + 1}番目の分類`;
+    if (typeof item !== 'object' || item === null) return fail(`${where}の形が違います`);
+    const { title, lead, articles, related } = item as Record<string, unknown>;
+    if (typeof title !== 'string' || !title.trim()) return fail(`${where}に title がありません`);
+    if (typeof lead !== 'string' || !lead.trim()) return fail(`「${title}」に lead がありません`);
+    if (!isStringList(articles)) return fail(`「${title}」の articles は [記事名, 記事名] の形で書いてください`);
+    if (related !== undefined && related !== null && !isStringList(related)) {
+      return fail(`「${title}」の related は [記事名, 記事名] の形で書いてください`);
+    }
+    return {
+      title: title.trim(),
+      lead: lead.trim(),
+      articles: articles.map((slug) => slug.trim()),
+      ...(isStringList(related) ? { related: related.map((slug) => slug.trim()) } : {}),
+    };
+  });
+}
+
+export const GUIDE_CATEGORIES: GuideCategory[] = readGuideCategories();

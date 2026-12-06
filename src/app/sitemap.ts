@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getAnnouncementFilesLight } from '../../lib/content';
+import { getAnnouncementFilesLight } from '@/lib/content';
 import { getGuideArticleSlugs } from '@/lib/guide';
 import fs from 'fs';
 import path from 'path';

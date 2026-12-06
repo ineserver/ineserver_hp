@@ -8,7 +8,7 @@ import GuideSearch from '@/components/GuideSearch';
 import { trackExternalLink, trackGuideCardClick, trackGuideCtaClick } from '@/lib/analytics';
 
 // wikiトップ（/guide）：入力欄（検索の窓は GuideSearch）・分類ごとのリスト・困ったとき の3つだけ。
-// 分類と記事の並びは src/lib/guide-categories.ts、記事名と1行説明は各記事の設定欄から読む
+// 分類と記事の並びは content/guide/_categories.yml、記事名と1行説明は各記事の設定欄から読む
 
 const DISCORD_URL = 'https://discord.gg/tdefsEKYhp';
 

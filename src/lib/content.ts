@@ -37,7 +37,7 @@ export interface ContentData {
   [key: string]: unknown;
 }
 
-// 設定欄に published: false と書いたお知らせは出さない（書いていなければ出す）
+// 設定欄に published: false と書いたお知らせ・記事は出さない（書いていなければ出す）
 const isPublished = (item: object) => (item as { published?: unknown }).published !== false
 
 // 軽量版: メタデータのみ取得（HTMLレンダリングなし）
@@ -222,191 +222,64 @@ export async function getAnnouncementData(id: string): Promise<ContentData | nul
   }
 }
 
-// サーバーガイドのコンテンツを取得
-export async function getServerGuideFiles(): Promise<ContentData[]> {
-  const serverGuideDir = path.join(contentDirectory, 'server-guide')
+// wiki の記事の置き場所。URL はフォルダに関係なく /guide/記事ファイルの名前
+const guideDirectory = path.join(contentDirectory, 'guide')
 
-  if (!fs.existsSync(serverGuideDir)) {
+// 記事の本文（Markdown）を HTML にする
+async function guideMarkdownToHtml(markdown: string): Promise<string> {
+  const processedContent = await remark()
+    .use(remarkGfm)
+    .use(remarkDirective)
+    .use(remarkCustomDirectives)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypeSlug)
+    .use(rehypeTableWrapper)
+    .use(rehypeStringify, { allowDangerousHtml: true })
+    .process(markdown)
+  return processedContent.toString()
+}
+
+// /server-guide の一覧に出す記事：wiki の記事のうち、設定欄に type: rule と書いたもの（ルール・規約）
+export async function getServerGuideFiles(): Promise<ContentData[]> {
+  if (!fs.existsSync(guideDirectory)) {
     return []
   }
 
-  const fileNames = fs.readdirSync(serverGuideDir)
+  const ruleFiles = fs.readdirSync(guideDirectory)
+    .filter(name => name.endsWith('.md'))
+    .map((fileName) => ({
+      id: fileName.replace(/\.md$/, ''),
+      ...parseFrontMatter(fs.readFileSync(path.join(guideDirectory, fileName), 'utf8')),
+    }))
+    .filter(({ data }) => data.type === 'rule' && isPublished(data))
 
-  const allServerGuideData = await Promise.all(
-    fileNames
-      .filter(name => name.endsWith('.md'))
-      .map(async (fileName) => {
-        const id = fileName.replace(/\.md$/, '')
-        const fullPath = path.join(serverGuideDir, fileName)
-        const fileContents = fs.readFileSync(fullPath, 'utf8')
-        const matterResult = parseFrontMatter(fileContents)
-
-        const processedContent = await remark()
-          .use(remarkGfm)
-          .use(remarkDirective)
-          .use(remarkCustomDirectives)
-          .use(remarkRehype, { allowDangerousHtml: true })
-          .use(rehypeSlug)
-          .use(rehypeTableWrapper)
-          .use(rehypeStringify, { allowDangerousHtml: true })
-          .process(matterResult.content)
-        const contentHtml = processedContent.toString()
-
-        return {
-          id,
-          contentHtml,
-          ...matterResult.data,
-          description: (matterResult.data as { description?: string }).description || getDescription(matterResult.content),
-        }
-      })
+  const items: ContentData[] = await Promise.all(
+    ruleFiles.map(async ({ id, data, content }) => ({
+      id,
+      contentHtml: await guideMarkdownToHtml(content),
+      ...data,
+      description: (data as { description?: string }).description || getDescription(content),
+    }))
   )
 
-  return allServerGuideData
-    .filter(item => typeof item === 'object' && item !== null && 'published' in item ? (item as { published?: boolean }).published !== false : true)
-    .sort((a, b) => {
-      // 設定欄の order の小さい順（/server-guide の一覧の並び。書いていない記事は最後）
-      const orderOf = (item: ContentData) => (typeof item.order === 'number' ? item.order : 999);
-      return orderOf(a) - orderOf(b);
-    })
+  // 設定欄の order の小さい順（書いていない記事は最後）
+  const orderOf = (item: ContentData) => (typeof item.order === 'number' ? item.order : 999)
+  return items.sort((a, b) => orderOf(a) - orderOf(b))
 }
 
-// 個別データ取得関数
-export async function getServerGuideData(id: string): Promise<ContentData | null> {
-  const fullPath = path.join(contentDirectory, 'server-guide', `${id}.md`)
+// wiki の記事1本（本文の HTML 入り）。無ければ null
+export async function getGuideData(id: string): Promise<ContentData | null> {
+  const fullPath = path.join(guideDirectory, `${id}.md`)
 
   if (!fs.existsSync(fullPath)) {
     return null
   }
 
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const matterResult = parseFrontMatter(fileContents)
-
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
+  const matterResult = parseFrontMatter(fs.readFileSync(fullPath, 'utf8'))
 
   return {
     id,
-    content: contentHtml,
-    ...matterResult.data,
-  }
-}
-
-export async function getLifeData(id: string): Promise<ContentData | null> {
-  const fullPath = path.join(contentDirectory, 'life', `${id}.md`)
-
-  if (!fs.existsSync(fullPath)) {
-    return null
-  }
-
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const matterResult = parseFrontMatter(fileContents)
-
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
-
-  return {
-    id,
-    content: contentHtml,
-    ...matterResult.data,
-  }
-}
-
-export async function getTransportData(id: string): Promise<ContentData | null> {
-  const fullPath = path.join(contentDirectory, 'transport', `${id}.md`)
-
-  if (!fs.existsSync(fullPath)) {
-    return null
-  }
-
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const matterResult = parseFrontMatter(fileContents)
-
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
-
-  return {
-    id,
-    content: contentHtml,
-    ...matterResult.data,
-  }
-}
-
-export async function getEconomyData(id: string): Promise<ContentData | null> {
-  const fullPath = path.join(contentDirectory, 'economy', `${id}.md`)
-
-  if (!fs.existsSync(fullPath)) {
-    return null
-  }
-
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const matterResult = parseFrontMatter(fileContents)
-
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
-
-  return {
-    id,
-    content: contentHtml,
-    ...matterResult.data,
-  }
-}
-
-export async function getAdventureData(id: string): Promise<ContentData | null> {
-  const fullPath = path.join(contentDirectory, 'adventure', `${id}.md`)
-
-  if (!fs.existsSync(fullPath)) {
-    return null
-  }
-
-  const fileContents = fs.readFileSync(fullPath, 'utf8')
-  const matterResult = parseFrontMatter(fileContents)
-
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
-
-  return {
-    id,
-    content: contentHtml,
+    content: await guideMarkdownToHtml(matterResult.content),
     ...matterResult.data,
   }
 }
