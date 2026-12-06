@@ -477,6 +477,11 @@ body {
     height: auto;
 }
 
+/* YouTube の埋め込み（src/lib/remark-youtube-embed.ts） */
+.markdown-content .youtube-embed {
+    margin: 1rem 0;
+}
+
 /* スライダー用のアニメーション */
 @keyframes slideInRight {
     from {
@@ -567,6 +572,110 @@ body {
         margin-left: -1.5rem;
         margin-right: -0.5rem;
     }
+}
+
+/* 縦の間隔をそろえた本文（.markdown-content を .article-flow で囲む。今は wikiの記事ページだけ）
+   見た目の間隔（字の上端・下端、面や線の端どうし）を次の値にする：
+   見出しの下 12（下線付きの大見出しは線から 16）・ブロックの間 16・小見出しの上 32・大見出しの上 48。
+   字の箱には上下に行間の余白（--lead-top・--lead-bottom）があるので、その分を margin から引く。
+   前の要素の margin-bottom（負）と次の要素の margin-top（正）は重なって足されるので、見た目の間隔が決めた値になる */
+
+/* 中の余白が外にはみ出して、隣の本文の余白と重ならないようにする（重なると、負の余白が片方しか効かない） */
+.article-flow {
+    display: flow-root;
+}
+
+.article-flow .markdown-content > * {
+    --lead-top: 0px;
+    --lead-bottom: 0px;
+}
+
+/* 行間の余白は（行の高さ − 文字の大きさ）÷ 2 */
+.article-flow .markdown-content > :is(p, h3, h4, h5, h6) {
+    --lead-top: calc((1lh - 1em) / 2);
+    --lead-bottom: calc((1lh - 1em) / 2);
+}
+
+/* 大見出しは下の線が見た目の端なので、上だけ */
+.article-flow .markdown-content > h2 {
+    --lead-top: calc((1lh - 1em) / 2);
+}
+
+/* 箇条書きは中の li の行の高さ（1.6）で数える */
+.article-flow .markdown-content > :is(ul, ol) {
+    --lead-top: 0.3em;
+    --lead-bottom: 0.3em;
+}
+
+/* 箇条書きの終わり（最後の項目と、その中の入れ子の箇条書き・段落）の下の余白は、外にはみ出すので 0 にする */
+.article-flow .markdown-content > :is(ul, ol) > li:last-child,
+.article-flow .markdown-content > :is(ul, ol) > li:last-child :is(ul, ol, li, p):last-child {
+    margin-bottom: 0;
+}
+
+/* コマンドの枠は、入れ物の行の余白で上下が広がらないように flex にする */
+.article-flow .markdown-content > .command-block {
+    display: flex;
+}
+
+/* 画像の段落は、画像の端が見た目の端（画像の下に行の余白が残らないように block にする） */
+.article-flow .markdown-content > p:has(> img) {
+    --lead-top: 0px;
+    --lead-bottom: 0px;
+}
+
+.article-flow .markdown-content > p:has(> img) > img {
+    display: block;
+}
+
+.article-flow .markdown-content > * {
+    margin-top: 0;
+    margin-bottom: calc(0px - var(--lead-bottom));
+}
+
+.article-flow .markdown-content > :first-child {
+    margin-top: calc(0px - var(--lead-top));
+}
+
+/* ブロック（段落・箇条書き・コマンド・表・折りたたみ）の間 */
+.article-flow .markdown-content > * + * {
+    margin-top: calc(1rem - var(--lead-top));
+}
+
+/* 小見出しの上 */
+.article-flow .markdown-content > * + :is(h3, h4, h5, h6) {
+    margin-top: calc(2rem - var(--lead-top));
+}
+
+/* 小見出しの下 */
+.article-flow .markdown-content > :is(h3, h4, h5, h6) + * {
+    margin-top: calc(0.75rem - var(--lead-top));
+}
+
+/* 大見出しの下（線から） */
+.article-flow .markdown-content > :is(h1, h2) + * {
+    margin-top: calc(1rem - var(--lead-top));
+}
+
+/* 大見出しの上 */
+.article-flow .markdown-content > * + :is(h1, h2) {
+    margin-top: calc(3rem - var(--lead-top));
+}
+
+/* 字の上下にある行間の余白を切る（箱の上端・下端を字の上端・下端にして、margin の値をそのまま見た目の間隔にする）。
+   箇条書きの li には使わない（行頭の印が1行下にずれる） */
+.text-trim::before,
+.text-trim::after {
+    content: '';
+    display: table;
+}
+
+.text-trim::before {
+    margin-bottom: calc((1em - 1lh) / 2);
+}
+
+.text-trim::after {
+    margin-top: calc((1em - 1lh) / 2);
 }
 
 /* 色指定 */

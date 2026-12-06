@@ -37,7 +37,7 @@ export function parseYoutubeUrl(text: string): { id: string; start?: number } | 
 }
 
 const embedHtml = ({ id, start }: { id: string; start?: number }) =>
-    `<div style="position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9; margin: 1rem 0;">` +
+    `<div class="youtube-embed" style="position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9;">` +
     `<iframe src="https://www.youtube-nocookie.com/embed/${id}${start ? `?start=${start}` : ''}" title="YouTube の動画"` +
     ` style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 8px;" loading="lazy"` +
     ` allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"` +

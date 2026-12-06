@@ -117,23 +117,25 @@ export default function GuideArticlePage({ title, description, tags, sections, n
             containerClassName="px-5 lg:px-0"
           />
 
-          <article className="w-full px-5 lg:px-0 py-8">
+          {/* 縦の間隔（見た目の間隔）：パンくず→題名 32、題名→札→説明 16、説明→まとめ 32、まとめ→もくじ 16、本文・コマンド・フッターの上 48。
+              題名と説明は text-trim で行間の余白を切り、margin の値がそのまま見た目の間隔になるようにする。本文の中は .article-flow（globals.css） */}
+          <article className="w-full px-5 lg:px-0 pt-4 pb-8">
             {/* 題名・札・サブタイトル */}
-            <header className="mb-10">
-              <h1 className="text-4xl font-bold text-gray-900 mb-6">{title}</h1>
+            <header>
+              <h1 className="text-trim text-4xl font-bold text-gray-900">{title}</h1>
               {tags.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 -mt-2 mb-4">
+                <div className="flex flex-wrap gap-1.5 mt-4">
                   {tags.map((tag) => (
                     <GuideTagBadge key={tag} tag={tag} size="md" />
                   ))}
                 </div>
               )}
-              {description && <p className="text-xl text-gray-600 leading-relaxed">{description}</p>}
+              {description && <p className="text-trim mt-4 text-xl text-gray-600 leading-relaxed">{description}</p>}
             </header>
 
             {/* まとめ */}
             {summaryHtml !== null && (
-              <section className="mb-8 rounded-lg bg-[#eef4ef] px-5 py-4 [&_.markdown-content>*:first-child]:mt-0 [&_.markdown-content>*:last-child]:mb-0">
+              <section className="mt-8 rounded-lg bg-[#eef4ef] px-5 py-4 [&_.markdown-content>*:first-child]:mt-0 [&_.markdown-content>*:last-child]:mb-0">
                 <h2 className="mb-2 text-sm font-bold text-[#3b5c47]">まとめ</h2>
                 <ArticleBody html={summaryHtml} />
               </section>
@@ -141,7 +143,7 @@ export default function GuideArticlePage({ title, description, tags, sections, n
 
             {/* もくじ（押すと開く） */}
             {toc.length > 0 && (
-              <nav className="mb-12 bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
+              <nav className={`${summaryHtml !== null ? 'mt-4' : 'mt-8'} bg-gray-50 border border-gray-200 rounded-lg overflow-hidden`}>
                 <button
                   onClick={() => setIsTocOpen(!isTocOpen)}
                   className="w-full p-4 flex items-center justify-between text-left hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
@@ -176,11 +178,15 @@ export default function GuideArticlePage({ title, description, tags, sections, n
             )}
 
             {/* 内容 */}
-            <ArticleBody html={bodyHtml} />
+            {bodyHtml.trim() !== '' && (
+              <div className="article-flow mt-12">
+                <ArticleBody html={bodyHtml} />
+              </div>
+            )}
 
             {/* コマンド */}
             {commandsHtml !== null && (
-              <div className="mt-12">
+              <div className="article-flow mt-12">
                 <ArticleBody html={commandsHtml} />
               </div>
             )}

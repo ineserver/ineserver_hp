@@ -32,7 +32,7 @@ export default function ArticleBody({ html }: { html: string }) {
 
           const textContent = extractText(domNode);
           return (
-            <div className="mb-4">
+            <div className="command-block mb-4">
               <CommandCode>{textContent.trim()}</CommandCode>
             </div>
           );
