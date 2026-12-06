@@ -74,11 +74,13 @@ export default function ContentArticlePage({ config, content, showDate = false, 
       <Header />
       <Breadcrumb items={breadcrumbItems} />
 
-      <article className="flex-grow w-full max-w-4xl mx-auto px-5 py-8">
+      {/* 縦の間隔（見た目の間隔）は wikiの記事ページと同じ：パンくず→題名 40、題名→説明→日付 24、日付→画像 40、本文・フッターの上 56。
+          題名と説明は text-trim で行間の余白を切り、margin の値がそのまま見た目の間隔になるようにする。本文の中は .article-flow（globals.css） */}
+      <article className="flex-grow w-full max-w-4xl mx-auto px-5 pt-6 pb-8">
         {/* ページヘッダー */}
-        <header className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-4xl font-bold text-gray-900">{content.title}</h1>
+        <header>
+          <div className="flex items-center justify-between">
+            <h1 className="text-trim text-4xl font-bold text-gray-900">{content.title}</h1>
             {content.category && (
               <span className={`px-3 py-1 rounded-full text-sm font-medium ${config.bgColor} ${config.color} border ${config.borderColor}`}>
                 {content.category}
@@ -86,10 +88,10 @@ export default function ContentArticlePage({ config, content, showDate = false, 
             )}
           </div>
           {content.description && (
-            <p className="text-xl text-gray-600 leading-relaxed">{content.description}</p>
+            <p className="text-trim mt-6 text-xl text-gray-600 leading-relaxed">{content.description}</p>
           )}
           {showDate && content.date && (
-            <div className="flex items-center text-sm text-gray-500 mt-4">
+            <div className="mt-6 flex items-center text-sm leading-none text-gray-500">
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -107,7 +109,7 @@ export default function ContentArticlePage({ config, content, showDate = false, 
 
         {/* アイキャッチ画像 */}
         {content.image && (
-          <div className="mb-12 lg:-mx-[1.5rem]">
+          <div className="mt-10 lg:-mx-[1.5rem]">
             <Image
               src={content.image}
               alt={content.title}
@@ -121,7 +123,7 @@ export default function ContentArticlePage({ config, content, showDate = false, 
 
         {/* 目次 */}
         {showToc && tocItems.length > 0 && (
-          <nav className="mb-12 bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
+          <nav className={`${content.image ? 'mt-6' : 'mt-10'} bg-gray-50 border border-gray-200 rounded-lg overflow-hidden`}>
             <button
               onClick={() => setIsTocOpen(!isTocOpen)}
               className="w-full p-4 flex items-center justify-between text-left hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
@@ -168,12 +170,12 @@ export default function ContentArticlePage({ config, content, showDate = false, 
         )}
 
         {/* コンテンツ */}
-        <article className="max-w-none">
+        <article className="article-flow mt-14 max-w-none">
           <ArticleBody html={content.content} />
         </article>
 
         {/* フッター */}
-        <footer className="mt-12 pt-8 border-t border-gray-200">
+        <footer className="mt-14 pt-8 border-t border-gray-200">
           <div className="flex justify-between items-center">
             <Link
               href={config.basePath}
