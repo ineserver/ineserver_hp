@@ -25,9 +25,8 @@ export interface GuideArticle {
   title: string;
   /** 記事の設定欄の description（無ければ空） */
   description: string;
-  /** 追加した日・内容を更新した日（YYYY-MM-DD）。added は NEW の印に使う。updated は記録用で、画面には出さない */
+  /** 追加した日（YYYY-MM-DD）。NEW の印に使う */
   added?: string;
-  updated?: string;
   /** 札（ineを利用・ineがたまる・ポイントを利用・ポイントがたまる。src/lib/guide-tags.ts） */
   tags: GuideTag[];
   /** 「## コマンド」の中のコマンド（検索の窓で「コマンド」として出す） */
@@ -57,7 +56,6 @@ interface ArticleFile {
   title: string;
   description: string;
   added?: string;
-  updated?: string;
   tags: GuideTag[];
   /** 記事の中の見出し */
   headings: string[];
@@ -258,7 +256,6 @@ function readArticleFiles(): ArticleFile[] {
       title: typeof data.title === 'string' ? data.title.trim() : name,
       description: typeof data.description === 'string' ? data.description.trim() : '',
       added: asDate(data.added),
-      updated: asDate(data.updated),
       tags,
       headings: extractHeadings(content),
       commands: extractCommands(content),
@@ -269,12 +266,11 @@ function readArticleFiles(): ArticleFile[] {
   return files;
 }
 
-const toArticle = (read: Reader | null, { slug, title, description, added, updated, tags, headings, commands, aliases, body }: ArticleFile): GuideArticle => ({
+const toArticle = (read: Reader | null, { slug, title, description, added, tags, headings, commands, aliases, body }: ArticleFile): GuideArticle => ({
   slug,
   title,
   description,
   added,
-  updated,
   tags,
   commands,
   summary: summaryOf(body),

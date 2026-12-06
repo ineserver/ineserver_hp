@@ -2,7 +2,6 @@
 title: 経験値のアイテム化
 published: true
 image: https://img.1necat.net/2025-12-07_15.56.37.png
-updated: 2026-11-27
 description: 経験値をボトルに詰めてアイテムとして保存し、持ち運びや取引に使う方法
 tags: [ineを利用]
 aliases: [経験値ボトル, 経験値瓶, エンチャントの瓶, XP, EXP, 瓶詰め, 経験値の保存, 経験値ロスト, デスペナルティ]

@@ -5,7 +5,6 @@ tags: [ポイントを利用]
 aliases: [画像マップ, ImageFrame, イメージフレーム, 画像を貼る, 画像を飾る, 額縁, 透明な額縁, 透明額縁, 画像地図ライセンス]
 published: true
 image: https://img.1necat.net/2025-12-07_15.51.46.png
-updated: 2026-11-27
 ---
 
 ## まとめ

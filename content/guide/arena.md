@@ -4,7 +4,6 @@ published: true
 image: https://img.1necat.net/2023-09-12_10.10.08.png
 description: モンスターの波を耐え抜いてナゲットを集め、報酬と交換するアリーナの遊び方
 aliases: [arena, ありーな, PvE, モンスター討伐, ウェーブ, ナゲット, Village, Valley, クラス強化]
-updated: 2026-11-27
 ---
 
 ## まとめ

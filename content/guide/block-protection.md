@@ -4,7 +4,6 @@ published: true
 image: https://img.1necat.net/2025-12-07_16.46.02.png
 description: チェストなどのブロックに保護をかけ、友達と共有したり解除したりする方法
 aliases: [ロック, 鍵, 施錠, チェスト保護, チェストロック, Bolt, ボルト, 自動保護, プライベート保護]
-updated: 2026-11-27
 ---
 
 ## まとめ

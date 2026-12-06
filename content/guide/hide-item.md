@@ -2,7 +2,6 @@
 title: 隠しアイテム・隠し部屋の一覧とヒント
 published: true
 image: https://img.1necat.net/2023-09-24_21.08.46.png
-updated: 2026-11-26
 description: いねさばに隠されていると噂のアイテムと、ちょっと不思議な場所の一覧とヒント
 aliases: [隠し要素, シークレット, 秘密の部屋, OverClock, オーバークロック, 昇天のポーション, 祠, パピコ神, みかんの神様, 未完神社]
 ---

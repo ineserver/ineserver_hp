@@ -6,7 +6,6 @@ aliases: [Trilogy, とりろじー, 自動建築, 一括設置, 設計図, 掘�
 published: true
 image: https://img.1necat.net/2026-11-13_17.18.35.png
 added: 2026-11-13
-updated: 2026-11-27
 ---
 
 トリロジーには次の 3 つのモードがあります。

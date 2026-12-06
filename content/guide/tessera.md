@@ -2,7 +2,6 @@
 title: テセラ（身体強化アイテム）
 published: true
 image: https://img.1necat.net/2026-09-11_20.00.24.png
-updated: 2026-11-27
 description: 身体強化アイテム「テセラ」の入手、適用、修理の方法と、現在あるテセラの一覧
 tags: [ineを利用]
 aliases: [てせら, Tessera, 身体強化, バフ, 修理薬, 耐久力, OverClock, オーバークロック, ミニ魔女, 未完神社]

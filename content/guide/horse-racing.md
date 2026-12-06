@@ -5,7 +5,6 @@ image: https://img.1necat.net/2026-07-31_20.33.47.png
 description: 馬券を買ってレースを予想する方法と、馬主として馬を育ててレースに出す方法
 tags: [ineを利用, ineがたまる]
 aliases: [けいば, keiba, 馬券, 馬主, 賭け, 白椿競馬場, 競走馬, 調教, 配合, 牧場]
-updated: 2026-11-27
 ---
 
 レースの最新情報はDiscordをご確認ください。→ https://discord.com/invite/tdefsEKYhp

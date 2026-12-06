@@ -14,8 +14,7 @@ const DISCORD_URL = 'https://discord.gg/tdefsEKYhp';
 
 // ---- NEW の印 ----
 
-// 記事の added（追加した日）がこの日数以内なら NEW を付ける。
-// updated（内容を更新した日）は記事の設定欄に残すが、一覧には出さない
+// 記事の added（追加した日）がこの日数以内なら NEW を付ける
 const RECENT_DAYS = 30;
 
 // date・today はどちらも YYYY-MM-DD
