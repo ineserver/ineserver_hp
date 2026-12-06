@@ -17,7 +17,7 @@ updated: 2026-11-27
 | **設計図** | 自分の建物を保存して、別の場所に同じものを建てる。印刷して他の人に渡せる |
 | **道路・鉄道** | 測量点を打つだけで、地形に合わせて道路や線路を敷く。橋やトンネルも自動で作る |
 
-<span class="text-red">**トリロジーの利用には 称号：[ビジター]（プレイ時間 1 時間）が必要です。**</span> 詳しくは下の「利用条件」をご覧ください。
+:red[**トリロジーの利用には 称号：[ビジター]（プレイ時間 1 時間）が必要です。**] 詳しくは下の「利用条件」をご覧ください。
 
 ※ クリエイティブのようにブロックが無料で出てくるわけではありません。置くブロックはすべて自分で用意するか市場で買う必要があります。
 
@@ -121,7 +121,7 @@ updated: 2026-11-27
 /trilogy undo
 :::
 
-  * <span class="text-red">**手数料は返ってきません。**</span>
+  * :red[**手数料は返ってきません。**]
   * 工事の後に手を加えたブロック（中身を入れたチェスト、文字を書いた看板など）は撤去されず、そのまま残ります。
 
 ### 未受取のアイテム
@@ -161,7 +161,7 @@ updated: 2026-11-27
 
 一括設置のメニューで **「掘る」** を選ぶと、選んだ範囲の地形を掘れます。整地や地下室づくりに便利です。
 
-  * <span class="text-red">**掘ったブロックは消え、アイテムは手に入りません。**</span> 鉱石も一緒に消えます。
+  * :red[**掘ったブロックは消え、アイテムは手に入りません。**] 鉱石も一緒に消えます。
   * 掘れるのは、石・土・砂などの自然の地形、自然に生えた木、構造物にある未開封のチェスト、スポナー、いねさば独自の追加鉱石だけです。建物に使われているブロックは残ります。
   * 水や溶岩に接するブロックは掘りません。
   * 取り消すと元のブロックで埋め戻されます。中にいると埋まってしまうので、範囲の外に出てから取り消してください。
@@ -207,7 +207,7 @@ updated: 2026-11-27
 
 MOD の **Litematica** と **Syncmatica** をクライアントに入れている方は、Litematica の設計図をそのままサーバーで建てられます。
 
-<div style="position: relative; width: 100%; max-width: 720px; aspect-ratio: 16 / 9; margin: 1rem 0;"><iframe src="https://www.youtube-nocookie.com/embed/M3eRcncopoo" title="Litematica との連携" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 8px;" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+https://www.youtube.com/watch?v=M3eRcncopoo
 
   * Litematica → サーバー：Litematica で置いた配置を Syncmatica で共有すると、チャットに **[ここに建てる]**・**[設計図として保存]**・**[捨てる]** のボタンが出ます。[ここに建てる] を押すと、投影と同じ位置・向きで工事の確認に進みます。
   * サーバー → Litematica：メニューの設計図で **「Litematica に書き出す」** を押すと、Syncmatica のメニューから設計図をダウンロードできます（10 分で取り下げられます）。
@@ -218,7 +218,7 @@ MOD の **Litematica** と **Syncmatica** をクライアントに入れてい�
 
 測量点を順に打っていくだけで、その間を道路や線路でつなぎます。山は切り開くかトンネルに、谷や川は盛土か橋になります。
 
-<span class="text-red">**道路・鉄道の敷設には 称号：[住民]（プレイ時間 50 時間）が必要です。**</span> 敷設にあたっては[交通の登録（道路・鉄道のガイドライン）](/guide/registration)を必ず守ってください。
+:red[**道路・鉄道の敷設には 称号：[住民]（プレイ時間 50 時間）が必要です。**] 敷設にあたっては[交通の登録（道路・鉄道のガイドライン）](/guide/registration)を必ず守ってください。
 
 ### 敷ける種類
 
@@ -298,7 +298,7 @@ MOD の **Litematica** と **Syncmatica** をクライアントに入れてい�
 | 設計図の印刷 | 1 枚につき「設計図のブロック数 × 0.2 ine」（最低 200 ine） |
 | 精錬（クラフト時） | 1 個につき 0.5 ine |
 
-※ 職業が**建築家**の方は、工事の手数料が<span class="text-red">**半額**</span>になります。
+※ 職業が**建築家**の方は、工事の手数料が:red[**半額**]になります。
 
 ## 7\. 上限と注意点
 

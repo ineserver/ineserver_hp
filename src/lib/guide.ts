@@ -9,6 +9,8 @@ import { parseGuideTags, splitList, type GuideTag } from './guide-tags';
 import { COMMANDS_HEADING, SUMMARY_HEADING } from './guide-sections';
 import { isValidElement, type ReactNode } from 'react';
 import { faqData } from './faq-data';
+import { parseYoutubeUrl } from './remark-youtube-embed';
+import { checkContentLinks } from './content-check';
 
 // wiki（/guide）の記事を読む。
 // 記事ファイルは content/guide/ に置き、URL は /guide/記事ファイルの名前 にする。
@@ -138,10 +140,13 @@ function extractHeadings(markdown: string): string[] {
 // 同じコマンドは1つにする（最初の説明を使う）
 // :command[〜] の形。中に [ ] が1組入っていてもよい（例：:command[/ch list [ページ]]）
 const COMMAND = String.raw`:command\[((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]`;
+// 赤字 :red[〜]。文字だけにするときは中身を残す
+const RED = String.raw`:red\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]`;
 
 const describe = (line: string) =>
   line
     .replace(new RegExp(COMMAND, 'g'), ' ')
+    .replace(new RegExp(RED, 'g'), '$1')
     .replace(/^\s*(?:[-*+]|\d+\.)\s+/, '')
     .replace(/\|/g, ' ')
     .replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1')
@@ -182,7 +187,7 @@ function extractCommands(markdown: string): GuideCommand[] {
   return [...found].map(([command, description]) => ({ command, description }));
 }
 
-// 1行の Markdown から、飾り（リンク・太字・表の線・:command[] など）を外して文字だけにする
+// 1行の Markdown から、飾り（リンク・太字・表の線・:command[]・:red[] など）を外して文字だけにする
 const plainLine = (line: string) =>
   line
     .replace(/^\s*>\s?/, '')
@@ -190,6 +195,7 @@ const plainLine = (line: string) =>
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(new RegExp(COMMAND, 'g'), '$1')
+    .replace(new RegExp(RED, 'g'), '$1')
     .replace(/<\/?[A-Za-z][^>]*>/g, '') // HTML のタグだけ外す（<プレイヤー名> のような書き方は残す）
     .replace(/\|/g, ' ')
     .replace(/\\([\\`*_{}\[\]()#+\-.!|~])/g, '$1')
@@ -204,6 +210,8 @@ function extractBody(markdown: string): GuideBody {
   for (const raw of markdown.split('\n')) {
     const trimmed = raw.trim();
     if (!trimmed || trimmed.startsWith('```') || trimmed.startsWith('<!--')) continue;
+    // YouTube の URL だけの行は、ページでは動画の埋め込みになるので、文字としては入れない
+    if (/^<?https?:\/\/\S+>?$/.test(trimmed) && parseYoutubeUrl(trimmed.replace(/^<|>$/g, ''))) continue;
     const heading = trimmed.match(/^#{1,6}\s+(.+?)\s*#*$/);
     if (heading) {
       sections.push(plainLine(heading[1]));
@@ -287,6 +295,8 @@ const toArticle = (read: Reader | null, { slug, title, description, added, updat
  * どの分類にも入っていない公開記事は、ビルドのログに警告を出す（リストには出ない）
  */
 export async function getGuideCategories(): Promise<GuideCategoryView[]> {
+  // 記事・お知らせ・パッチノートのリンクも、ここで確かめる（wikiトップはビルドで必ず作るので）
+  checkContentLinks();
   const files = readArticleFiles();
   const read = await getReader();
   const bySlug = new Map(files.map((file) => [file.slug, file]));

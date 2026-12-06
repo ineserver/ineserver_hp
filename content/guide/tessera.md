@@ -17,7 +17,7 @@ aliases: [てせら, Tessera, 身体強化, バフ, 修理薬, 耐久力, OverCl
 ## 入手
 テセラは基本的に季節イベントで入手できます。
 
-（[現在開催中のイベントはこちらをご覧ください](https://www.1necat.net/announcements?filter=pickup)）
+（[現在開催中のイベントはこちらをご覧ください](/announcements?filter=pickup)）
 
 **但し、OverClock（移動速度上昇）のみは「[未完神社](https://map.1necat.net/?worldname=world&mapname=flat&zoom=6&x=-144&y=64&z=-8)」にて10,000ineでいつでも入手できます。**
 

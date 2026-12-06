@@ -7,6 +7,7 @@ import remarkRehype from 'remark-rehype'
 import rehypeSlug from 'rehype-slug'
 import remarkDirective from 'remark-directive'
 import remarkCustomDirectives from './remark-custom-directives'
+import remarkYoutubeEmbed from './remark-youtube-embed'
 import rehypeStringify from 'rehype-stringify'
 import rehypeTableWrapper from './rehype-table-wrapper'
 
@@ -35,6 +36,21 @@ export interface ContentData {
   type?: string;
   order?: number;
   [key: string]: unknown;
+}
+
+// 記事・お知らせの本文（Markdown）を HTML にする。filePath は書き間違いを知らせるときに出す（content/〜.md）
+async function markdownToHtml(markdown: string, filePath: string): Promise<string> {
+  const processedContent = await remark()
+    .use(remarkGfm)
+    .use(remarkDirective)
+    .use(remarkCustomDirectives)
+    .use(remarkYoutubeEmbed)
+    .use(remarkRehype, { allowDangerousHtml: true })
+    .use(rehypeSlug)
+    .use(rehypeTableWrapper)
+    .use(rehypeStringify, { allowDangerousHtml: true })
+    .process({ value: markdown, path: filePath })
+  return processedContent.toString()
 }
 
 // 設定欄に published: false と書いたお知らせ・記事は出さない（書いていなければ出す）
@@ -109,7 +125,7 @@ export function getAnnouncementExcerpt(id: string, maxLength = 120): string {
     const text = line
       .replace(/!\[[^\]]*\]\([^)]*\)/g, '')       // 画像
       .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')     // リンク → 文字だけ
-      .replace(/:command\[([^\]]+)\]/g, '$1')       // :command[/jobs shop] → /jobs shop
+      .replace(/:(?:command|red)\[((?:[^\[\]\n]|\[[^\[\]\n]*\])*)\]/g, '$1') // :command[/jobs shop] → /jobs shop、:red[…] → 中の文字
       .replace(/<[^>]+>/g, '')                     // HTMLタグ
       .replace(/https?:\/\/\S+/g, '')               // むき出しのURL
       .replace(/[*_`]/g, '')
@@ -152,17 +168,7 @@ export async function getAnnouncementFiles(): Promise<ContentData[]> {
         const fileContents = fs.readFileSync(fullPath, 'utf8')
         const matterResult = parseFrontMatter(fileContents)
 
-        // Markdownを HTMLに変換
-        const processedContent = await remark()
-          .use(remarkGfm)
-          .use(remarkDirective)
-          .use(remarkCustomDirectives)
-          .use(remarkRehype, { allowDangerousHtml: true })
-          .use(rehypeSlug)
-          .use(rehypeTableWrapper)
-          .use(rehypeStringify, { allowDangerousHtml: true })
-          .process(matterResult.content)
-        const contentHtml = processedContent.toString()
+        const contentHtml = await markdownToHtml(matterResult.content, `content/announcements/${fileName}`)
 
         return {
           id,
@@ -203,17 +209,7 @@ export async function getAnnouncementData(id: string): Promise<ContentData | nul
     return null
   }
 
-  // Markdownを HTMLに変換
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(matterResult.content)
-  const contentHtml = processedContent.toString()
+  const contentHtml = await markdownToHtml(matterResult.content, `content/announcements/${id}.md`)
 
   return {
     id,
@@ -224,20 +220,6 @@ export async function getAnnouncementData(id: string): Promise<ContentData | nul
 
 // wiki の記事の置き場所。URL はフォルダに関係なく /guide/記事ファイルの名前
 const guideDirectory = path.join(contentDirectory, 'guide')
-
-// 記事の本文（Markdown）を HTML にする
-async function guideMarkdownToHtml(markdown: string): Promise<string> {
-  const processedContent = await remark()
-    .use(remarkGfm)
-    .use(remarkDirective)
-    .use(remarkCustomDirectives)
-    .use(remarkRehype, { allowDangerousHtml: true })
-    .use(rehypeSlug)
-    .use(rehypeTableWrapper)
-    .use(rehypeStringify, { allowDangerousHtml: true })
-    .process(markdown)
-  return processedContent.toString()
-}
 
 // /server-guide の一覧に出す記事：wiki の記事のうち、設定欄に type: rule と書いたもの（ルール・規約）
 export async function getServerGuideFiles(): Promise<ContentData[]> {
@@ -256,7 +238,7 @@ export async function getServerGuideFiles(): Promise<ContentData[]> {
   const items: ContentData[] = await Promise.all(
     ruleFiles.map(async ({ id, data, content }) => ({
       id,
-      contentHtml: await guideMarkdownToHtml(content),
+      contentHtml: await markdownToHtml(content, `content/guide/${id}.md`),
       ...data,
       description: (data as { description?: string }).description || getDescription(content),
     }))
@@ -279,7 +261,7 @@ export async function getGuideData(id: string): Promise<ContentData | null> {
 
   return {
     id,
-    content: await guideMarkdownToHtml(matterResult.content),
+    content: await markdownToHtml(matterResult.content, `content/guide/${id}.md`),
     ...matterResult.data,
   }
 }
