@@ -110,7 +110,8 @@ export default function GuideArticlePage({ title, description, tags, sections, n
           <GuideSidebar nav={nav} currentSlug={currentSlug} />
         </aside>
 
-        <div className="min-w-0">
+        {/* 上の余白（pt-7）で、パンくずを左の列の1行目（いねさばwiki）と同じ高さにそろえる。スマホも同じだけ下げる */}
+        <div className="min-w-0 pt-7">
           <Breadcrumb
             items={[{ label: 'いねさば', href: '/' }, { label: 'いねさばwiki', href: '/guide' }, ...(category ? [{ label: category }] : []), { label: title }]}
             containerClassName="px-5 lg:px-0"
