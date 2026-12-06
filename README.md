@@ -149,6 +149,14 @@ image: https://img.1necat.net/...     # 任意：SNS などで共有したとき
 - 囲むもの同士を入れ子にするときは、外側のコロンを多くします（`::::details` の中に `:::command`）。
 - 上の表に無い名前を書くと、書いたとおりの文字で出ます（「12:00」や「スキン:レーフェン」の「:」もそのまま出ます）。`:rde[…]` や `:::detail` のように打ち間違えたらしいものは、ビルドのログに「記事の書き方：〜」と出ます。
 - 使える名前は [`src/lib/remark-custom-directives.ts`](src/lib/remark-custom-directives.ts) にあります。
+- パッチノートでは使えません（書いたとおりの文字で出ます）。パッチノートは普通の Markdown で書きます。[`content/ai/basics.md`](content/ai/basics.md) も、AI に書いたとおりの文字で渡るので使いません。
+
+#### 強調と色
+
+- ふつうの強調は `**太字**`、特に大事なこと（注意・必ず・New!!・値引き後の値段など）は `:red[…]`、目立たせたい語句は `:mark[…]` にします。
+- 色はこの2つ（赤字 `#b04a45`・黄色いマーカー `#fff3a8`）だけにします。ほかの文字の色・背景の色・注意の枠は足しません。色が増えると、それぞれの意味が伝わらなくなるためです。
+- HTML の `<span style="…">` や `<div style="…">` で見た目を作らないでください。例外は、ゲームの中の色を見せる見本（チャットの色コードなど）と、表の中の改行の `<br>` です。
+- 色を変えるときは [`src/app/globals.css`](src/app/globals.css) の `.text-red`・`.text-mark` を直します。
 
 #### リンク
 
@@ -201,6 +209,34 @@ eventEndDate: 2024-12-25T22:00:00+09:00     # 終了日時
 description: "イベントの概要説明"
 ---
 ```
+
+---
+
+### パッチノート
+
+`content/patch-notes/バージョン.md` に置きます（例：`2646.md` → `/patch-notes/2646`）。本文は設定欄の `sections` に書きます。
+
+```yaml
+---
+version: 2646                       # 必須：バージョン
+date: 2026-11-13T00:00:00.000Z      # 必須：日付（新しい順に並ぶ）
+description: トリロジーを追加しました  # 一覧に出す説明
+sections:
+  - type: features                  # features（追加・変更要素）・fixes（不具合修正）・other（その他）
+    items:
+      - |-
+        **1つ目の項目の見出し**
+
+        - 1つ目の項目の中身
+        [詳しくはこちら](/guide/trilogy)
+      - |-
+        2つ目の項目
+published: true
+---
+```
+
+- 項目ごとに `- |-` を書き、その下を字下げして普通の Markdown で書きます。字下げがずれると読めなくなります。
+- `:red[…]` などの独自の書き方は使えません。リンクは記事と同じく `/…` の形で書きます（リンクの検査の対象です）。
 
 ---
 
@@ -257,7 +293,7 @@ git push origin master
 - **スタイリング**: Tailwind CSS
 - **言語**: TypeScript
 - **コンテンツ**: Markdown + gray-matter
-- **ホスティング**: Vercel / GitHub Pages
+- **ホスティング**: Azure Static Web Apps（`master` に push すると GitHub Actions で公開）
 
 ### 便利なコマンド
 
