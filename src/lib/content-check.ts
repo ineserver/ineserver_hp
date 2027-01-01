@@ -1,8 +1,10 @@
 import fs from 'fs';
 import path from 'path';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 import { parseFrontMatter } from './front-matter-parser';
 
-// 記事・お知らせ・パッチノートの中のリンクを確かめる。wikiトップを作るときに1回だけ動く（ビルドで必ず通る）。
+// 記事・お知らせ・パッチノートの中のリンクを確かめる。wikiトップを作るときに動く（ビルドで必ず通る）。
+// 動くのはビルドと開発中（npm run dev）だけ。公開後のサーバーでは確かめない（checkContentLinks の説明を参照）。
 //
 // 止めるもの（ビルドがエラーになる）
 // - [文字](https://www.1necat.net/…) のように、サイト内のページを https:// から書いたリンク → [文字](/…) と書く
@@ -129,8 +131,14 @@ export function findContentLinkProblems(): { errors: Problem[]; warnings: Proble
 
 let checked = false;
 
-/** リンクを確かめる。直すものがあればビルドを止めて、全部まとめて知らせる（通ったら、本番では2回目から確かめない） */
+/**
+ * リンクを確かめる。直すものがあればビルドを止めて、全部まとめて知らせる（ビルドでは、通ったら2回目から確かめない）。
+ * wikiトップは公開後もサーバーで1時間ごとに作り直すが、そのときは確かめない。
+ * ページがあるかは src/app のソースを見て調べるので、ソースの無いサーバーではエラーになり、wikiトップが500になるため
+ */
 export function checkContentLinks(): void {
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction && process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) return;
   if (checked) return;
   const { errors, warnings } = findContentLinkProblems();
   for (const { file, message } of warnings) console.warn(`リンク：${file} の${message}`);
@@ -138,5 +146,5 @@ export function checkContentLinks(): void {
     throw new Error(`リンクを直してください\n${errors.map(({ file, message }) => `- ${file}：${message}`).join('\n')}`);
   }
   // 開発中（npm run dev）は記事を書き換えながら見るので、毎回確かめる
-  if (process.env.NODE_ENV === 'production') checked = true;
+  if (isProduction) checked = true;
 }
