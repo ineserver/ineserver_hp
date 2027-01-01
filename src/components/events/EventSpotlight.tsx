@@ -234,7 +234,7 @@ export default function EventSpotlight({ events, renderedAt }: Props) {
 
                 {/* スマホ・PCでは、画像（16:9）・解説欄・ナビゲーションの大きさを globals.css の .event-hero-* で決める
                     （ヘッダーとこの欄を合わせて画面の高さの80%に収め、下の20%に次の内容が見えるようにする） */}
-                <div className="event-hero-group mx-auto">
+                <div className={`event-hero-group mx-auto ${n > 1 ? "" : "event-hero-single"}`}>
                     <div className="event-hero-row grid grid-cols-1 gap-3 sm:gap-4">
                         {/* 画像：切らずに16:9のまま、上には何も重ねない。切り替えはフェード */}
                         <div className="event-hero-banner relative touch-pan-y" {...hoverHandlers} {...swipeHandlers}>
