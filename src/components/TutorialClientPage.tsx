@@ -125,7 +125,7 @@ export default function TutorialClientPage() {
                   環状1号線より内側及び白椿駅付近では、土地を購入する必要があります。制限区域など、詳しいルールについては以下のボタンからご確認ください。
                 </p>
                 <Link
-                  href="/server-guide/building_restrictions"
+                  href="/guide/building_restrictions"
                   className="inline-flex items-center px-4 py-2 bg-[#5b8064] hover:bg-[#4a6b54] text-white rounded-lg transition-all duration-200 font-medium text-sm"
                   target="_blank"
                   rel="noopener noreferrer"
@@ -148,7 +148,7 @@ export default function TutorialClientPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 items-start">
               <Link
-                href="/server-guide/rule"
+                href="/guide/rule"
                 className="inline-flex items-center px-4 py-2 bg-[#5b8064] hover:bg-[#4a6b54] text-white rounded-lg transition-all duration-200 font-medium"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -159,7 +159,7 @@ export default function TutorialClientPage() {
                 </svg>
               </Link>
               <Link
-                href="/server-guide/terms_of_service"
+                href="/guide/terms_of_service"
                 className="inline-flex items-center px-4 py-2 bg-[#5b8064] hover:bg-[#4a6b54] text-white rounded-lg transition-all duration-200 font-medium"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -248,8 +248,8 @@ export default function TutorialClientPage() {
           <div className="markdown-content">
             <h1>いねさばに接続できました！</h1>
             <p>続いてメインのサーバーである、経済サーバーに移動してみましょう！</p>
-            <h2>最初にログインしたサーバーは「ロビーサーバー」です</h2>
-            <p>ロビーサーバーは、経済サーバーがメンテナンス時などの待機場になります。</p>
+            <h2>はじめてログインすると「ロビーサーバー」に入ります</h2>
+            <p>2回目からは、前回ログアウトしたサーバーから始まります。ロビーサーバーは、経済サーバーがメンテナンス時などの待機場になります。</p>
             <div className="rounded-2xl overflow-hidden mb-6 cursor-pointer" onClick={() => setModalImage({ src: 'https://img.1necat.net/2025-11-19_14.46.59.png', alt: 'いねさばロビー' })}>
               <Image
                 src="https://img.1necat.net/2025-11-19_14.46.59.png"

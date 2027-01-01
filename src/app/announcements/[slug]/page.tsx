@@ -1,5 +1,5 @@
 import ContentArticlePage from '@/components/ContentArticlePage';
-import { getAnnouncementData, getAnnouncementFilesLight } from '../../../../lib/content';
+import { getAnnouncementData, getAnnouncementFilesLight } from '@/lib/content';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import StructuredData from '@/components/StructuredData';
@@ -7,7 +7,6 @@ import StructuredData from '@/components/StructuredData';
 const config = {
   title: 'お知らせ',
   description: 'サーバーの重要な情報やアップデート情報をお知らせします',
-  apiEndpoint: '/api/announcements',
   basePath: '/announcements',
   icon: 'bullhorn' as const,
   color: 'text-red-600',

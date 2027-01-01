@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { parseFrontMatter } from '../../lib/front-matter-parser';
+import { parseFrontMatter } from './front-matter-parser';
 import { remark } from 'remark';
 import remarkGfm from 'remark-gfm';
 import remarkHtml from 'remark-html';
@@ -26,6 +26,8 @@ export interface PatchNote {
   slug: string;
   version: string;
   date: string;
+  /** 並べ替え用の日時（ISO形式）。トップのニュースでお知らせと日付順に混ぜるのに使う */
+  isoDate?: string;
   description: string;
   isLatest?: boolean;
   sections: {
@@ -35,76 +37,6 @@ export interface PatchNote {
     itemsHtml?: string[]; // HTML変換された項目
   }[];
   published: boolean;
-}
-
-// 軽量版: 最新1件取得（HTMLレンダリングあり）
-export async function getLatestPatchNoteLight(): Promise<PatchNote | null> {
-  const patchNotesDirectory = path.join(contentDirectory, 'patch-notes');
-
-  if (!fs.existsSync(patchNotesDirectory)) {
-    return null;
-  }
-
-  const fileNames = fs.readdirSync(patchNotesDirectory);
-  const allPatchNotes = await Promise.all(
-    fileNames
-      .filter(name => name.endsWith('.md'))
-      .map(async (name) => {
-        const id = name.replace(/\.md$/, '');
-        const fullPath = path.join(patchNotesDirectory, name);
-        const fileContents = fs.readFileSync(fullPath, 'utf8');
-        const { data } = parseFrontMatter(fileContents);
-
-        const sectionsWithTitles = await Promise.all(
-          ((data.sections as unknown[]) || []).map(async (section: unknown) => {
-            if (typeof section !== 'object' || section === null) return null;
-            type Section = { items?: string[]; title?: string; type?: string };
-            const s = section as Section;
-            const itemsHtml = await Promise.all(
-              (s.items || []).map(async (item: string) => {
-                return await processMarkdown(item);
-              })
-            );
-            return {
-              ...s,
-              title: s.title || getAutoTitle(typeof s.type === 'string' ? s.type : ''),
-              items: s.items || [],
-              itemsHtml
-            };
-          })
-        );
-
-        return {
-          id,
-          slug: id.replace(/\./g, '-'),
-          version: data.version as string,
-          date: data.date ? new Date(data.date as string).toLocaleDateString('ja-JP', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-          }) : '',
-          description: (data.description as string) || '',
-          sections: sectionsWithTitles.filter(Boolean),
-          published: (data.published as boolean) ?? true,
-          rawDate: data.date ? new Date(data.date as string) : new Date(0),
-        } as PatchNote & { rawDate: Date };
-      })
-  );
-
-  const sortedPatchNotes = allPatchNotes
-    .filter(patchNote => patchNote.published)
-    .sort((a, b) => b.rawDate.getTime() - a.rawDate.getTime());
-
-  if (sortedPatchNotes.length === 0) {
-    return null;
-  }
-
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { rawDate, ...patchNote } = sortedPatchNotes[0];
-  return {
-    ...patchNote,
-    isLatest: true
-  };
 }
 
 export async function getAllPatchNotes(): Promise<PatchNote[]> {
@@ -153,6 +85,7 @@ export async function getAllPatchNotes(): Promise<PatchNote[]> {
             month: 'long',
             day: 'numeric'
           }) : '',
+          isoDate: data.date ? new Date(data.date as string).toISOString() : undefined,
           description: (data.description as string) || '',
           sections: sectionsWithTitles,
           published: (data.published as boolean) ?? true,

@@ -6,13 +6,8 @@ import Header from '@/components/Header';
 
 import Breadcrumb from '@/components/Breadcrumb';
 import { ContentItem, ContentPageConfig } from '@/types/content';
-import { cfImageUrl } from '@/lib/cloudflare-image';
 import { useEffect, useState } from 'react';
-import parse, { DOMNode, Element, domToReact, HTMLReactParserOptions } from 'html-react-parser';
-import CommandCode from '@/components/CommandCode';
-import CollapsibleDetail from '@/components/CollapsibleDetail';
-import ImageModal from '@/components/ImageModal';
-import CodeBlock from '@/components/CodeBlock';
+import ArticleBody from '@/components/ArticleBody';
 
 interface ContentArticlePageProps {
   config: ContentPageConfig;
@@ -30,7 +25,6 @@ interface TocItem {
 export default function ContentArticlePage({ config, content, showDate = false, showToc = false }: ContentArticlePageProps) {
   const [tocItems, setTocItems] = useState<TocItem[]>([]);
   const [isTocOpen, setIsTocOpen] = useState(false);
-  const [modalImage, setModalImage] = useState<{ src: string; alt: string } | null>(null);
 
   useEffect(() => {
     if (!showToc || !content) return;
@@ -75,129 +69,18 @@ export default function ContentArticlePage({ config, content, showDate = false, 
     { label: content.title }
   ];
 
-  // html-react-parser options
-  const options: HTMLReactParserOptions = {
-    replace: (domNode) => {
-      if (domNode instanceof Element && domNode.attribs) {
-        // ブロック形式のコマンド
-        if (domNode.attribs.class && domNode.attribs.class.includes('command-code')) {
-          const extractText = (node: DOMNode): string => {
-            if (node instanceof Element && node.children) {
-              return node.children.map((child) => extractText(child as DOMNode)).join('');
-            }
-            if ('data' in node && typeof node.data === 'string') {
-              return node.data;
-            }
-            return '';
-          };
-
-          const textContent = extractText(domNode);
-          return (
-            <div className="mb-4">
-              <CommandCode>{textContent.trim()}</CommandCode>
-            </div>
-          );
-        }
-
-        // インライン形式のコマンド
-        if (domNode.name === 'code' && domNode.attribs.class && domNode.attribs.class.includes('command-inline')) {
-          const extractText = (node: DOMNode): string => {
-            if (node instanceof Element && node.children) {
-              return node.children.map((child) => extractText(child as DOMNode)).join('');
-            }
-            if ('data' in node && typeof node.data === 'string') {
-              return node.data;
-            }
-            return '';
-          };
-
-          const textContent = extractText(domNode);
-          return <CommandCode>{textContent.trim()}</CommandCode>;
-        }
-
-        // 通常のコードブロック（pre > code）の処理
-        if (domNode.name === 'pre') {
-          const codeNode = domNode.children.find(
-            (child) => child instanceof Element && child.name === 'code'
-          ) as Element | undefined;
-
-          if (codeNode) {
-            const extractText = (node: DOMNode): string => {
-              if (node instanceof Element && node.children) {
-                return node.children.map((child) => extractText(child as DOMNode)).join('');
-              }
-              if ('data' in node && typeof node.data === 'string') {
-                return node.data;
-              }
-              return '';
-            };
-
-            const textContent = extractText(codeNode);
-            const className = codeNode.attribs?.class || '';
-
-            return <CodeBlock className={className}>{textContent}</CodeBlock>;
-          }
-        }
-
-        // 画像をクリック可能にする
-        if (domNode.name === 'img') {
-          const src = domNode.attribs.src || '';
-          const alt = domNode.attribs.alt || '';
-
-          return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={cfImageUrl(src, 1200)}
-              alt={alt}
-              loading="lazy"
-              decoding="async"
-              className="cursor-pointer hover:opacity-80 transition-opacity duration-200"
-              onClick={() => setModalImage({ src, alt })}
-              style={{ maxWidth: '100%', height: 'auto' }}
-            />
-          );
-        }
-
-        // CollapsibleDetail
-        if (domNode.name === 'details' && domNode.attribs.class && domNode.attribs.class.includes('collapsible-detail')) {
-          // summaryタグを探してtitleを取得
-          const summaryNode = domNode.children.find(
-            (child) => child instanceof Element && child.name === 'summary'
-          ) as Element | undefined;
-
-          let title = '詳細';
-          if (summaryNode && summaryNode.children.length > 0) {
-            const firstChild = summaryNode.children[0];
-            if ('data' in firstChild && typeof firstChild.data === 'string') {
-              title = firstChild.data;
-            }
-          }
-
-          // summary以外の要素をchildrenとして渡す
-          const contentNodes = domNode.children.filter(
-            (child) => !(child instanceof Element && child.name === 'summary')
-          );
-
-          return (
-            <CollapsibleDetail title={title}>
-              {domToReact(contentNodes as DOMNode[], options)}
-            </CollapsibleDetail>
-          );
-        }
-      }
-    },
-  };
-
   return (
     <div className="bg-white flex flex-col h-full">
       <Header />
       <Breadcrumb items={breadcrumbItems} />
 
-      <article className="flex-grow w-full max-w-4xl mx-auto px-5 py-8">
+      {/* 縦の間隔（見た目の間隔）は wikiの記事ページと同じ：パンくず→題名 40、題名→説明→日付 24、日付→画像 40、本文・フッターの上 56。
+          題名と説明は text-trim で行間の余白を切り、margin の値がそのまま見た目の間隔になるようにする。本文の中は .article-flow（globals.css） */}
+      <article className="flex-grow w-full max-w-4xl mx-auto px-5 pt-6 pb-8">
         {/* ページヘッダー */}
-        <header className="mb-12">
-          <div className="flex items-center justify-between mb-6">
-            <h1 className="text-4xl font-bold text-gray-900">{content.title}</h1>
+        <header>
+          <div className="flex items-center justify-between">
+            <h1 className="text-trim text-4xl font-bold text-gray-900">{content.title}</h1>
             {content.category && (
               <span className={`px-3 py-1 rounded-full text-sm font-medium ${config.bgColor} ${config.color} border ${config.borderColor}`}>
                 {content.category}
@@ -205,10 +88,10 @@ export default function ContentArticlePage({ config, content, showDate = false, 
             )}
           </div>
           {content.description && (
-            <p className="text-xl text-gray-600 leading-relaxed">{content.description}</p>
+            <p className="text-trim mt-6 text-xl text-gray-600 leading-relaxed">{content.description}</p>
           )}
           {showDate && content.date && (
-            <div className="flex items-center text-sm text-gray-500 mt-4">
+            <div className="mt-6 flex items-center text-sm leading-none text-gray-500">
               <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
@@ -226,7 +109,7 @@ export default function ContentArticlePage({ config, content, showDate = false, 
 
         {/* アイキャッチ画像 */}
         {content.image && (
-          <div className="mb-12 lg:-mx-[1.5rem]">
+          <div className="mt-10 lg:-mx-[1.5rem]">
             <Image
               src={content.image}
               alt={content.title}
@@ -240,7 +123,7 @@ export default function ContentArticlePage({ config, content, showDate = false, 
 
         {/* 目次 */}
         {showToc && tocItems.length > 0 && (
-          <nav className="mb-12 bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
+          <nav className={`${content.image ? 'mt-6' : 'mt-10'} bg-gray-50 border border-gray-200 rounded-lg overflow-hidden`}>
             <button
               onClick={() => setIsTocOpen(!isTocOpen)}
               className="w-full p-4 flex items-center justify-between text-left hover:bg-gray-100 transition-colors duration-200 cursor-pointer"
@@ -287,14 +170,12 @@ export default function ContentArticlePage({ config, content, showDate = false, 
         )}
 
         {/* コンテンツ */}
-        <article className="max-w-none">
-          <div className="markdown-content">
-            {parse(content.content, options)}
-          </div>
+        <article className="article-flow mt-14 max-w-none">
+          <ArticleBody html={content.content} />
         </article>
 
         {/* フッター */}
-        <footer className="mt-12 pt-8 border-t border-gray-200">
+        <footer className="mt-14 pt-8 border-t border-gray-200">
           <div className="flex justify-between items-center">
             <Link
               href={config.basePath}
@@ -308,15 +189,6 @@ export default function ContentArticlePage({ config, content, showDate = false, 
           </div>
         </footer>
       </article>
-
-      {/* 画像モーダル */}
-      {modalImage && (
-        <ImageModal
-          src={modalImage.src}
-          alt={modalImage.alt}
-          onClose={() => setModalImage(null)}
-        />
-      )}
     </div>
   );
 }

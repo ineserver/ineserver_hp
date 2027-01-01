@@ -7,6 +7,12 @@
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "wiki-ai-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["C:/MinecraftServer/api/wiki-ai-dev.js"],
+      "port": 4100
     }
   ]
 }

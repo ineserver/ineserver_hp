@@ -14,7 +14,6 @@ export interface ContentItem {
 
 export interface ContentPageConfig {
   title: string;
-  apiEndpoint: string;
   basePath: string;
   icon: IconName;
   color: string;

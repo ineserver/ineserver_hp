@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import NavIconSvg from '@/components/NavIconSvg';
 import FxChart, { MA_LINES, WARMUP_CANDLES, withLivePrice, type IndicatorSet } from './FxChart';
 import {
   DOWN_COLOR,
@@ -342,7 +343,11 @@ export default function FxPageClient() {
             </svg>
             <span className="text-white/90">職業ポイントFX</span>
           </nav>
-          <h1 className="text-2xl sm:text-3xl font-bold mb-3">職業ポイントFX</h1>
+          {/* ヘッダーのアプリのメニューと同じアイコン */}
+          <div className="flex items-center gap-3 mb-3">
+            <NavIconSvg icon="fx" className="w-8 h-8 text-white/80" />
+            <h1 className="text-2xl sm:text-3xl font-bold">職業ポイントFX</h1>
+          </div>
           {status ? (
             <PeriodLine status={status} now={serverNow} />
           ) : (

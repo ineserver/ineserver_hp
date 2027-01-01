@@ -192,7 +192,7 @@ export default function BansPageClient({ bans }: { bans: BanRecordResolved[] }) 
           {/* 関連リンク */}
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4">
             <Link
-              href="/server-guide/rule"
+              href="/guide/rule"
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors col-span-1"
             >
               <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -201,7 +201,7 @@ export default function BansPageClient({ bans }: { bans: BanRecordResolved[] }) 
               <span className="truncate">サーバールール</span>
             </Link>
             <Link
-              href="/server-guide/terms_of_service"
+              href="/guide/terms_of_service"
               className="inline-flex items-center justify-center gap-1.5 px-4 py-2 border border-gray-200 rounded-lg text-sm text-gray-700 hover:bg-gray-50 font-medium transition-colors col-span-1"
             >
               <svg className="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">

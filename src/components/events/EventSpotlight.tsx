@@ -4,7 +4,7 @@
 // 都庁総合ホームページの形にならい、色の帯の上にバナー（16:9のまま）と解説の欄を並べ、
 // 帯の下端に「一時停止＋サムネと題名」の帯を重ねる。
 // 箱・札・ボタンは、下の「お知らせ」「サーバーステータス」と同じ作り（角丸・灰色の枠線・影なし）にそろえる。
-// 帯は白を下地に、表示中のバナーから取り出した数色（lib/image-color.ts）をぼかして重ねる。
+// 帯は白を下地に、表示中のバナーから取り出した数色（src/lib/image-color.ts）をぼかして重ねる。
 // にじみは、その色がバナーの中にある位置から出す。切り替えると、にじみも入れ替わる。
 
 import Link from "next/link";
@@ -98,7 +98,7 @@ function meshBackground(palette: PaletteColor[]) {
 
 // 札：ガイドの「NEW」「更新」と同じ形（角を少し丸めた塗りの札）。開催中はいねさばの緑、予告は記事の強調と同じ赤
 function StatusTag({ status, size = "md" }: { status: EventStatus | null; size?: "sm" | "md" }) {
-    const color = !status ? "bg-gray-500" : status.kind === "ongoing" ? "bg-[#5b8064]" : "bg-[#bf5550]";
+    const color = !status ? "bg-gray-500" : status.kind === "ongoing" ? "bg-[#5b8064]" : "bg-[#b04a45]";
     const box = size === "sm" ? "min-w-[2.5rem] px-1.5 py-1 text-[10px]" : "min-w-[3rem] px-2 py-1 text-xs";
     return (
         <span className={`inline-block flex-shrink-0 text-center font-bold leading-none whitespace-nowrap rounded text-white ${box} ${color}`}>
@@ -208,12 +208,17 @@ export default function EventSpotlight({ events, renderedAt }: Props) {
             aria-roledescription="carousel"
             aria-label="開催中・開催予定のイベント"
             onKeyDown={(e) => { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); }}
-            className="relative overflow-hidden bg-white"
+            className="relative overflow-x-clip bg-white"
             style={heroTop !== null ? ({ "--hero-top": `${heroTop}px` } as React.CSSProperties) : undefined}
         >
-            {/* にじみ：この欄から下のナビゲーションの途中までに敷き、そこで白に溶かす。
+            {/* にじみ：画面のいちばん上（フローティングヘッダーの裏）から下のナビゲーションの途中までに敷き、そこで白に溶かす。
+                上へはみ出させるため、この欄は横だけを切り（overflow-x-clip）、縦ははみ出しを見せる。
                 スライドごとに重ねて置き、表示中のものだけを見せる */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 bottom-4 sm:bottom-12 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
+            <div
+                aria-hidden
+                className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-12 [mask-image:linear-gradient(to_bottom,black_70%,transparent)]"
+                style={{ top: "calc(-1 * var(--hero-top, 80px))" }}
+            >
                 {slides.map((s, i) => (
                     <div
                         key={s.key}

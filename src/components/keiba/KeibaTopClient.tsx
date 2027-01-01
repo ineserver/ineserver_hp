@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import NavIconSvg from '@/components/NavIconSvg';
 import {
   courseName,
   formatCourse,
@@ -159,7 +160,11 @@ export default function KeibaTopClient({
       <KeibaPageHeader breadcrumb={[{ label: 'i-keiba' }]}>
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold mb-2">i-keiba</h1>
+            {/* ヘッダーのアプリのメニューと同じアイコン */}
+            <div className="flex items-center gap-3 mb-2">
+              <NavIconSvg icon="keiba" className="w-8 h-8 text-white/80" />
+              <h1 className="text-2xl sm:text-3xl font-bold">i-keiba</h1>
+            </div>
             <p className="text-sm text-white/75">レースの出馬表・オッズ・馬柱・結果を確認できます</p>
           </div>
           <div className="flex gap-2 flex-wrap">
@@ -170,7 +175,7 @@ export default function KeibaTopClient({
               競走馬一覧
             </Link>
             <Link
-              href="/adventure/horse-racing"
+              href="/guide/horse-racing"
               className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-white/10 border border-white/25 text-sm hover:bg-white/20 transition-colors"
             >
               遊び方・馬券の買い方
